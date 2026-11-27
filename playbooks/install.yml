@@ -99,8 +99,9 @@
         - { name: "eclipse.slm.awx" }
         - { name: "eclipse.slm.aas" }
         - { name: "eclipse.slm.monitoring" }
+        - { name: "eclipse.slm.grafana", when: "{{ (ENV.GRAFANA.ENABLED | bool) | default(false) }}" }
         - { name: "eclipse.slm.discovery" }
-        - { name: "eclipse.slm.irs", when: "{{ ENV.IRS.ENABLED | bool }}" }
+        - { name: "eclipse.slm.irs", when: "{{ (ENV.IRS.ENABLED | bool) | default(false) }}" }
         - { name: "eclipse.slm.slm" }
 
     - name: "Store resulting environment file"

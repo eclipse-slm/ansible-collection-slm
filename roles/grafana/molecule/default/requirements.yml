@@ -1,0 +1,11 @@
+---
+roles:
+  - src: "git+https://github.com/eclipse-slm/molecule_generic"
+    scm: git
+    version: main
+    name: molecule_generic
+
+  - src: "git+https://github.com/eclipse-slm/slm-ansible-role-docker"
+    scm: git
+    version: 1.0.8
+    name: fabos.slm-ansible-role-docker

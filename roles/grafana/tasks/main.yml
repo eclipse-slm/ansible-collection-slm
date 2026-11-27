@@ -1,0 +1,59 @@
+---
+# tasks file for grafana
+### Inputs
+- name: "SLM | GRAFANA | Assert inputs of 'grafana | main.yml'"
+  ansible.builtin.assert:
+    that:
+      - (lookup('env', 'INSTALL_DIRECTORY') | length > 0)                                     # Env var with the install directory
+      - (ENV.COMPOSE_PROJECT_NAME is defined) and (ENV.COMPOSE_PROJECT_NAME|length > 0)       # Name of the compose project
+      - (_store_compose_dir is defined) and (_store_compose_dir|length > 0)                   # Directory where compose files are stored
+      - (ENV.CONSUL.SCHEME.INTERNAL is defined) and (ENV.CONSUL.SCHEME.INTERNAL|length > 0)   # Scheme of the Consul instance
+      - (ENV.CONSUL.HOST.INTERNAL is defined) and (ENV.CONSUL.HOST.INTERNAL|length > 0)       # Host of the Consul instance
+      - (ENV.CONSUL.PORT.INTERNAL is defined)                                                 # Port of the Consul instance
+      - (_consul_token is defined) and (_consul_token|length > 0)                             # Token to authenticate with Consul
+
+- name: SLM | GRAFANA | Lookup INSTALL_DIRECTORY
+  ansible.builtin.set_fact:
+    INSTALL_DIRECTORY: "{{ lookup('env', 'INSTALL_DIRECTORY') }}"
+
+- name: SLM | GRAFANA | Set config dir path
+  ansible.builtin.set_fact:
+    grafana_config_dir: "{{ INSTALL_DIRECTORY }}/config/grafana"
+
+- name: "SLM | GRAFANA | Start Grafana"
+  ansible.builtin.include_role:
+    name: eclipse-slm.grafana
+  vars:
+    fabos_grafana_version: "13.2"
+    fabos_grafana_project_name: "{{ ENV.COMPOSE_PROJECT_NAME }}"
+    fabos_grafana_project_dir: "{{ _store_compose_dir }}"
+    fabos_grafana_config_dir: "{{ grafana_config_dir }}"
+    fabos_grafana_compose_file: grafana.yml
+    fabos_grafana_admin_password: "admin"
+    fabos_grafana_datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+        editable: false
+    fabos_grafana_loki_enabled: true
+    fabos_grafana_loki_version: "3.7.10"
+    fabos_grafana_alloy_enabled: true
+    fabos_grafana_alloy_version: "v1.22.0"
+    fabos_grafana_alloy_docker_logs_enabled: true
+
+- name: "SLM | GRAFANA | Register Grafana instance at Consul (discovery server)"
+  ansible.builtin.include_role:
+    name: eclipse-slm.consul_client
+    tasks_from: register_service
+  vars:
+    _service_name: grafana
+    _service_port: 3000
+    _service_address: grafana
+    _http: "http://grafana:3000/api/health"
+    _additional_tags:
+      - "monitoring"
+      - "grafana"
+      - "exposed"

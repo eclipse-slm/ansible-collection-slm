@@ -525,3 +525,6 @@ ENV:
       EXTERNAL: "/irs"
     CONFIG:
     aas-servers: []
+
+  GRAFANA:
+    ENABLED: true

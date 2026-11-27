@@ -19,6 +19,8 @@
         - role: eclipse.slm.vault
         - role: eclipse.slm.consul
           tasks_from: start
+        - role: eclipse.slm.traefik
+        - role: eclipse.slm.keycloak
         - role: eclipse.slm.monitoring
       vars:
         _consul_token: "{{ ENV.CONSUL.MASTER_TOKEN }}"

@@ -1,3 +1,26 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # defaults file for grafana
+
+# Public URL of Grafana. Traefik routes PathPrefix(`/grafana`) to Grafana without
+# stripping the prefix, so Grafana serves from this sub path.
+grafana_root_url: "{{ ENV.TRAEFIK.SCHEME.EXTERNAL }}://{{ ENV.TRAEFIK.HOST.EXTERNAL }}/grafana/"
+
+# Login via Keycloak (OIDC, Grafana "Generic OAuth")
+grafana_keycloak_enabled: true
+
+grafana_keycloak_client:
+  client_id: grafana
+  public_client: false
+  service_accounts_enabled: false
+  assign_client_role_to_service_account: false
+  protocol_mappers:
+    groups:
+      config:
+        full_path: false
+
+# Name of the claim the realm roles are mapped into (ID token and userinfo)
+grafana_keycloak_roles_claim: roles
+
+# JMESPath evaluated by Grafana on the ID token / userinfo to determine the org role
+grafana_keycloak_role_attribute_path: "contains({{ grafana_keycloak_roles_claim }}[*], 'slm-admin') && 'Admin' || 'Viewer'"

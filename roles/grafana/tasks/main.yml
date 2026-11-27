@@ -20,6 +20,16 @@
   ansible.builtin.set_fact:
     grafana_config_dir: "{{ INSTALL_DIRECTORY }}/config/grafana"
 
+- name: "SLM | GRAFANA | Set Grafana environment"
+  ansible.builtin.set_fact:
+    grafana_environment:
+      GF_SERVER_ROOT_URL: "{{ grafana_root_url }}"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+
+- name: "SLM | GRAFANA | Configure Keycloak as OAuth provider"
+  when: grafana_keycloak_enabled | bool
+  ansible.builtin.include_tasks: configure_keycloak.yml
+
 - name: "SLM | GRAFANA | Start Grafana"
   ansible.builtin.include_role:
     name: eclipse-slm.grafana
@@ -30,6 +40,7 @@
     fabos_grafana_config_dir: "{{ grafana_config_dir }}"
     fabos_grafana_compose_file: grafana.yml
     fabos_grafana_admin_password: "admin"
+    fabos_grafana_environment: "{{ grafana_environment }}"
     fabos_grafana_datasources:
       - name: Prometheus
         uid: prometheus
@@ -52,7 +63,7 @@
     _service_name: grafana
     _service_port: 3000
     _service_address: grafana
-    _http: "http://grafana:3000/api/health"
+    _http: "http://grafana:3000/grafana/api/health"
     _additional_tags:
       - "monitoring"
       - "grafana"

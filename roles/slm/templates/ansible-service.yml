@@ -1,0 +1,105 @@
+services:
+
+{% if ENV.ANSIBLE_SERVICE.ENABLED | default(true) %}
+  ansible-service:
+    image: "{{ ENV.ANSIBLE_SERVICE.IMAGE }}"
+    restart: unless-stopped
+    depends_on:
+      - ansible-service-database
+      - docker-socket-proxy
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "{{ ENV.LOGGING_MAX_FILE }}"
+        max-size: "{{ ENV.LOGGING_MAX_SIZE }}"
+    environment:
+      SLM_HOSTNAME: "{{ ENV.SLM_HOSTNAME }}"
+      DEPLOYMENT_HOSTNAME: "{{ ENV.ANSIBLE_SERVICE.HOST.EXTERNAL }}"
+      DEPLOYMENT_PORT: "{{ ENV.TRAEFIK.HTTPS_PORT }}"
+      DEPLOYMENT_PATH: "{{ ENV.ANSIBLE_SERVICE.PATH.EXTERNAL }}"
+      CONSUL_SCHEME: "{{ app_configs['ansible-service']['consul']['scheme'] }}"
+      CONSUL_HOST: "{{ app_configs['ansible-service']['consul']['host'] }}"
+      CONSUL_PORT: "{{ app_configs['ansible-service']['consul']['port'] }}"
+      CONSUL_ACLTOKEN: "{{ app_configs['ansible-service']['consul']['acl-token'] }}"
+      CONSUL_SERVICE_ADDRESS: "{{ ENV.ANSIBLE_SERVICE.HOST.INTERNAL }}"
+      CONSUL_SERVICE_PORT: "{{ ENV.ANSIBLE_SERVICE.PORT.INTERNAL }}"
+      ANSIBLE_EE_VERSION: "{{ ENV.ANSIBLE_SERVICE.EE_VERSION }}"
+{% for key, value in (ENV.ANSIBLE_SERVICE.ADDITIONAL_ENVIRONMENT | default({})).items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+    ports:
+      - "{{ ENV.ANSIBLE_SERVICE.PORT.EXTERNAL }}:{{ ENV.ANSIBLE_SERVICE.PORT.INTERNAL }}"
+    networks:
+      default:
+        aliases:
+          - "{{ ENV.ANSIBLE_SERVICE.HOST.INTERNAL }}"
+      docker-socket-proxy:
+    volumes:
+      - ansible-service-repo-cache:/var/lib/ansible-service/repos
+    extra_hosts:
+      - "{{ ENV.SLM_HOSTNAME }}:host-gateway"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:{{ ENV.ANSIBLE_SERVICE.PORT.INTERNAL }}{{ ENV.ANSIBLE_SERVICE.PATH.INTERNAL }}/actuator/health" ]
+
+  ansible-service-database:
+    image: "mariadb:{{ ENV.ANSIBLE_SERVICE.DATABASE.VERSION }}"
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "{{ ENV.LOGGING_MAX_FILE }}"
+        max-size: "{{ ENV.LOGGING_MAX_SIZE }}"
+    ports:
+      - "{{ ENV.ANSIBLE_SERVICE.DATABASE.PORT.EXTERNAL }}:{{ ENV.ANSIBLE_SERVICE.DATABASE.PORT.INTERNAL }}"
+    networks:
+      default:
+        aliases:
+          - "{{ ENV.ANSIBLE_SERVICE.DATABASE.HOST.INTERNAL }}"
+    environment:
+      MARIADB_ROOT_PASSWORD: "{{ app_configs['ansible-service']['database']['root_password'] }}"
+      MARIADB_USER: "{{ app_configs['ansible-service']['database']['username'] }}"
+      MARIADB_PASSWORD: "{{ app_configs['ansible-service']['database']['password'] }}"
+      MARIADB_DATABASE: "{{ app_configs['ansible-service']['database']['schema'] }}"
+    volumes:
+      - ansible-service-database_data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "--silent" ]
+
+  # The only component with access to the Docker socket. Allows containers, images and POST requests (create, start,
+  # stop, wait, archive, delete, pull) and nothing else. Only reachable from the ansible-service (internal network,
+  # no published port). The HAProxy timeouts of the image (10m) are raised because log streams and container waits
+  # stay open as long as a job runs.
+  docker-socket-proxy:
+    image: "{{ ENV.ANSIBLE_SERVICE.DOCKER.SOCKET_PROXY_IMAGE }}"
+    restart: unless-stopped
+    user: "0"
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "{{ ENV.LOGGING_MAX_FILE }}"
+        max-size: "{{ ENV.LOGGING_MAX_SIZE }}"
+    environment:
+      CONTAINERS: "1"
+      IMAGES: "1"
+      POST: "1"
+    entrypoint:
+      - sh
+      - -c
+      - |-
+        sed -i -E 's/^( *timeout (client|server)) 10m$$/\1 {{ ENV.ANSIBLE_SERVICE.DOCKER.SOCKET_PROXY_TIMEOUT }}/' /usr/local/etc/haproxy/haproxy.cfg.template
+        exec /usr/local/bin/docker-entrypoint.sh haproxy -f /tmp/haproxy.cfg
+    networks:
+      docker-socket-proxy:
+        aliases:
+          - "{{ ENV.ANSIBLE_SERVICE.DOCKER.SOCKET_PROXY_HOST }}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+{% endif %}
+
+networks:
+  docker-socket-proxy:
+    internal: true
+
+volumes:
+  ansible-service-database_data:
+  ansible-service-repo-cache:

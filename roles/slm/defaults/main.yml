@@ -107,7 +107,7 @@ vault_config:
     - name: "service_management"
       policy: "\npath \"sys/policy/*\" { capabilities = [\"create\", \"read\", \"update\", \"delete\", \"list\"] } \npath \"sys/auth\" { capabilities = [\"read\"] } \npath \"/identity/*\" { capabilities = [\"create\", \"read\", \"update\", \"delete\", \"list\"] } \npath \"services/*\" { capabilities = [\"create\", \"read\", \"update\", \"delete\", \"list\"] } \npath \"service-repositories/*\" { capabilities = [\"create\", \"read\", \"update\", \"delete\", \"list\"] } \npath \"credentials/*\" { capabilities = [\"read\", \"list\"] }"
     - name: "ansible-service"
-      policy: "\npath \"credentials/*\" { capabilities = [\"read\", \"list\"] } \npath \"capabilities/*\" { capabilities = [\"read\", \"list\"] } \npath \"resources/*\" { capabilities = [\"create\", \"read\", \"update\", \"delete\", \"list\"] }"
+      policy: "\npath \"credentials/*\" { capabilities = [\"read\", \"list\"] } \npath \"service-repositories/*\" { capabilities = [\"read\"] } \npath \"capabilities/*\" { capabilities = [\"read\", \"list\"] } \npath \"resources/*\" { capabilities = [\"create\", \"read\", \"update\", \"delete\", \"list\"] }"
   groups:
     - name: "platform_management"
       policies:

@@ -15,7 +15,7 @@
 # HTTPS port in the issuer.
 - name: "SLM | Ansible Service | Determine Keycloak base URL"
   ansible.builtin.set_fact:
-    _ansible_service_keycloak_url: "{{ keycloak.url.external_without_port if ((ENV.KEYCLOAK.PORT.EXTERNAL | string) == '443') else keycloak.url.external }}"
+    _as_keycloak_url: "{{ keycloak.url.external_without_port if ((ENV.KEYCLOAK.PORT.EXTERNAL | string) == '443') else keycloak.url.external }}"
 
 - name: "SLM | Ansible Service | Store configuration in Consul"
   ansible.builtin.include_role:
@@ -29,7 +29,7 @@
           host: "tcp://{{ ENV.ANSIBLE_SERVICE.DOCKER.SOCKET_PROXY_HOST }}:{{ ENV.ANSIBLE_SERVICE.DOCKER.SOCKET_PROXY_PORT }}"
           job-network: "{{ ENV.ANSIBLE_SERVICE.DOCKER.JOB_NETWORK }}"
         security:
-          allowed-issuers: "{{ [_ansible_service_keycloak_url + '/realms/' + ENV.KEYCLOAK.REALM] + (ENV.ANSIBLE_SERVICE.ADDITIONAL_ISSUERS | default([])) }}"
+          allowed-issuers: "{{ [_as_keycloak_url + '/realms/' + ENV.KEYCLOAK.REALM] + (ENV.ANSIBLE_SERVICE.ADDITIONAL_ISSUERS | default([])) }}"
           allowed-client-ids:
             - resource_management
             - service_management
@@ -37,7 +37,7 @@
           secret-output-prefixes: "{{ ENV.ANSIBLE_SERVICE.SECRET_OUTPUT_PREFIXES | default(['resources']) }}"
         platform:
           hostname: "{{ ENV.SLM_HOSTNAME }}"
-          keycloak-url: "{{ _ansible_service_keycloak_url }}"
+          keycloak-url: "{{ _as_keycloak_url }}"
           resource-management-url: "{{ resource_management.url.proxy }}"
           service-management-url: "{{ service_management.url.proxy }}"
 

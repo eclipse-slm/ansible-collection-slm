@@ -1,0 +1,38 @@
+---
+### Inputs
+- name: "SLM | Assert inputs of 'create_keycloak_audience_mapper.yml'"
+  ansible.builtin.assert:
+    that:
+      - (keycloak_access_token is defined) and (keycloak_access_token|length > 0)
+      - (_audience_mapper.client_id is defined) and (_audience_mapper.client_id|length > 0)                           # Client whose access tokens get the audience
+      - (_audience_mapper.name is defined) and (_audience_mapper.name|length > 0)                                     # Name of the mapper
+      - (_audience_mapper.included_client_audience is defined) and (_audience_mapper.included_client_audience|length > 0)  # Client id (resource server) added as audience
+
+- name: "SLM | Get Keycloak client '{{ _audience_mapper.client_id }}'"
+  ansible.builtin.include_role:
+    name: eclipse-slm.keycloak_client
+    tasks_from: clients/get_client_by_client_id.yml
+  vars:
+    _keycloak_access_token: "{{ keycloak_access_token }}"
+    _keycloak_realm_name: "{{ ENV.KEYCLOAK.REALM }}"
+    _keycloak_client_id: "{{ _audience_mapper.client_id }}"
+
+- name: "SLM | Create audience mapper '{{ _audience_mapper.name }}' for Keycloak client '{{ _audience_mapper.client_id }}'"
+  ansible.builtin.uri:
+    url: "{{ keycloak.url.external }}/admin/realms/{{ ENV.KEYCLOAK.REALM }}/clients/{{ keycloak_client.id }}/protocol-mappers/models"
+    validate_certs: false
+    method: POST
+    headers:
+      authorization: "Bearer {{ keycloak_access_token }}"
+    body_format: json
+    body:
+      name: "{{ _audience_mapper.name }}"
+      protocol: "openid-connect"
+      protocolMapper: "oidc-audience-mapper"
+      config:
+        included.client.audience: "{{ _audience_mapper.included_client_audience }}"
+        id.token.claim: "false"
+        access.token.claim: "true"
+    status_code: 201, 409
+  register: output_create_audience_mapper
+  changed_when: output_create_audience_mapper.status == 201

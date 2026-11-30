@@ -115,7 +115,7 @@
       database:
         host: "{{ database_host }}"
         port: "{{ database_port }}"
-        username: "{{ _app_name }}"
+        username: "{{ database_user_username | default(_app_name) }}"
         password: "{{ database_user_password }}"
         root_password: "{{ database_root_password }}"
         schema: "{{ database_schema }}"

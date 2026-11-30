@@ -464,8 +464,11 @@ ENV:
       PASSWORD: password
       ROOT_PASSWORD: password
 
+  # S3 object storage: SILO (https://github.com/pgsty/silo), the community-maintained
+  # MinIO fork. It keeps the MinIO S3/admin APIs and MINIO_* settings, so the
+  # service is still called "minio" throughout the stack.
   MINIO:
-    VERSION: RELEASE.2023-12-20T01-00-02Z
+    VERSION: RELEASE.2026-11-12T00-00-00Z
     SCHEME:
       INTERNAL: http
       EXTERNAL: http

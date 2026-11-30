@@ -1,8 +1,8 @@
 services:
   minio:
-    image: ghcr.io/eclipse-slm/minio:{{ ENV.MINIO.VERSION }}
+    image: "pgsty/silo:{{ ENV.MINIO.VERSION }}"
     restart: unless-stopped
-    command: minio server --console-address :{{ ENV.MINIO.CONSOLE_PORT.INTERNAL }} --address :{{ ENV.MINIO.API_PORT.INTERNAL }}
+    command: silo server --console-address :{{ ENV.MINIO.CONSOLE_PORT.INTERNAL }} --address :{{ ENV.MINIO.API_PORT.INTERNAL }}
     ports:
       - "{{ ENV.MINIO.API_PORT.EXTERNAL }}:{{ ENV.MINIO.API_PORT.INTERNAL }}"
       - "{{ ENV.MINIO.CONSOLE_PORT.EXTERNAL }}:{{ ENV.MINIO.CONSOLE_PORT.INTERNAL }}"
@@ -23,7 +23,7 @@ services:
         aliases:
           - "{{ ENV.MINIO.HOST.INTERNAL }}"
     healthcheck:
-      test: timeout 5s bash -c ':> /dev/tcp/127.0.0.1/9000' || exit 1
+      test: ["CMD", "silo", "healthcheck", "--address", ":{{ ENV.MINIO.API_PORT.INTERNAL }}"]
       interval: 5s
       retries: 1
       start_period: 5s

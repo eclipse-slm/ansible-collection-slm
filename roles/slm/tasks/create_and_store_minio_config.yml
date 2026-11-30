@@ -42,6 +42,10 @@
             scheme: "{{ ENV.MINIO.SCHEME.INTERNAL }}"
             host: "{{ ENV.MINIO.HOST.INTERNAL }}"
             port: "{{ ENV.MINIO.API_PORT.INTERNAL }}"
+            # endpoint of pre-signed URLs (e.g. CODESYS applications): must be reachable by the managed hosts
+            public-scheme: "{{ ENV.MINIO.SCHEME.EXTERNAL }}"
+            public-host: "{{ ENV.MINIO.HOST.EXTERNAL }}"
+            public-port: "{{ ENV.MINIO.API_PORT.EXTERNAL }}"
             user: "{{ _app_name }}"
             password: "{{ minio_password }}"
             access-key: "{{ minio_access_key }}"

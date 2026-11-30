@@ -93,12 +93,6 @@
           host: "{{ ENV.AAS.AAS_REPOSITORY.HOST.INTERNAL }}"
           port: "{{ ENV.AAS.AAS_REPOSITORY.PORT.INTERNAL }}"
           path: "{{ ENV.AAS.AAS_REPOSITORY.PATH.INTERNAL }}"
-      awx:
-        scheme: "{{ ENV.AWX.SCHEME.INTERNAL }}"
-        host: "{{ ENV.AWX.HOST.INTERNAL }}"
-        port: "{{ ENV.AWX.PORT.INTERNAL }}"
-        username: "{{ awx_config.users.admin.username }}"
-        password: "{{ awx_config.users.admin.password }}"
       consul:
         acl-token: "{{ consul_app_token }}"
       spring:

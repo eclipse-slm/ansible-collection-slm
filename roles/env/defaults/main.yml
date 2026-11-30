@@ -243,27 +243,6 @@ ENV:
 
   ADDITIONAL_SERVICES: {}
 
-  AWX:
-    TASK_IMAGE: "ghcr.io/eclipse-slm/awx/awx-task:22.7.0"
-    JWT_AUTHENTICATOR_IMAGE: "ghcr.io/eclipse-slm/awx-jwt-authenticator:1.1.0-SNAPSHOT"
-    REDIS_IMAGE: "ghcr.io/eclipse-slm/awx/redis:6"
-    POSTGRES_IMAGE: "ghcr.io/eclipse-slm/awx/awx-postgres:12-AWX-22.7.0"
-    SCHEME:
-      INTERNAL: http
-      EXTERNAL: http
-    HOST:
-      INTERNAL: "awx"
-      EXTERNAL: "{{ SLM_HOSTNAME }}"
-    PORT:
-      INTERNAL: 8013
-      EXTERNAL: 8013
-    PATH:
-      INTERNAL: ""
-      EXTERNAL: ""
-    ADMIN_PASSWORD: 'password'
-    NGINX:
-      INTERNAL_DNS_RESOLVER: 127.0.0.11
-
   CONSUL:
     IMAGE: "ghcr.io/eclipse-slm/consul:1.22.3"
     SCHEME:

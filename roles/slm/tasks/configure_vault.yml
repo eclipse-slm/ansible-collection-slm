@@ -55,7 +55,7 @@
   loop_control:
     loop_var: item_approle
 
-- name: "SLM | Create Vault secret engine for AWX JWT Authenticator"
+- name: "SLM | Create Vault secret engine engines"
   ansible.builtin.include_role:
     name: eclipse-slm.vault_client
     tasks_from: create_kv_secret_engine

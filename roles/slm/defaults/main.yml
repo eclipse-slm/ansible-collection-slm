@@ -113,7 +113,6 @@ vault_config:
       policies:
         - "service_management"
   kv_secret_engines:
-    - "awx_jwt_authenticator"
     - "credentials"
     - "capabilities"
     - "resources"

@@ -129,6 +129,11 @@
         internal: "{{ ENV.RESOURCE_MANAGEMENT.SCHEME.INTERNAL }}://{{ ENV.RESOURCE_MANAGEMENT.HOST.INTERNAL }}:{{ ENV.RESOURCE_MANAGEMENT.PORT.INTERNAL }}{{ ENV.RESOURCE_MANAGEMENT.PATH.INTERNAL }}"
         external: "{{ ENV.RESOURCE_MANAGEMENT.SCHEME.EXTERNAL }}://{{ ENV.RESOURCE_MANAGEMENT.HOST.EXTERNAL }}:{{ ENV.RESOURCE_MANAGEMENT.PORT.EXTERNAL }}{{ ENV.RESOURCE_MANAGEMENT.PATH.EXTERNAL }}"
         proxy: "{{ ENV.TRAEFIK.SCHEME.EXTERNAL }}://{{ ENV.TRAEFIK.HOST.EXTERNAL }}:{{ ENV.TRAEFIK.HTTPS_PORT }}{{ ENV.RESOURCE_MANAGEMENT.PATH.EXTERNAL }}"
+    ansible_service:
+      url:
+        internal: "{{ ENV.ANSIBLE_SERVICE.SCHEME.INTERNAL }}://{{ ENV.ANSIBLE_SERVICE.HOST.INTERNAL }}:{{ ENV.ANSIBLE_SERVICE.PORT.INTERNAL }}{{ ENV.ANSIBLE_SERVICE.PATH.INTERNAL }}"
+        external: "{{ ENV.ANSIBLE_SERVICE.SCHEME.EXTERNAL }}://{{ ENV.ANSIBLE_SERVICE.HOST.EXTERNAL }}:{{ ENV.ANSIBLE_SERVICE.PORT.EXTERNAL }}{{ ENV.ANSIBLE_SERVICE.PATH.EXTERNAL }}"
+        proxy: "{{ ENV.TRAEFIK.SCHEME.EXTERNAL }}://{{ ENV.TRAEFIK.HOST.EXTERNAL }}:{{ ENV.TRAEFIK.HTTPS_PORT }}{{ ENV.ANSIBLE_SERVICE.PATH.EXTERNAL }}"
     service_management:
       url:
         internal: "{{ ENV.SERVICE_MANAGEMENT.SCHEME.INTERNAL }}://{{ ENV.SERVICE_MANAGEMENT.HOST.INTERNAL }}:{{ ENV.SERVICE_MANAGEMENT.PORT.INTERNAL }}{{ ENV.SERVICE_MANAGEMENT.PATH.INTERNAL }}"
@@ -208,6 +213,8 @@
       information_service_external: "{{ information_service.url.external }}"
       resource_management_internal: "{{ resource_management.url.internal }}"
       resource_management_external: "{{ resource_management.url.external }}"
+      ansible_service_internal: "{{ ansible_service.url.internal }}"
+      ansible_service_external: "{{ ansible_service.url.external }}"
       service_management_internal: "{{ service_management.url.internal }}"
       service_management_external: "{{ service_management.url.external }}"
       consul_internal: "{{ consul.url.internal }}"

@@ -209,6 +209,49 @@ ENV:
         INTERNAL: 3306
         EXTERNAL: 3310
 
+  ANSIBLE_SERVICE:
+    ENABLED: true
+    IMAGE: "ghcr.io/eclipse-slm/slm/ansible-service:{{ SLM_VERSION }}"
+    ADDITIONAL_ENVIRONMENT: {}
+    # Release tag of the execution environment images (ghcr.io/eclipse-slm/ansible-ee-<capability>:<tag>) used by the
+    # capabilities. Handed to the ansible-service and to the initializer of the resource management.
+    EE_VERSION: "{{ SLM_VERSION }}"
+    # Keycloak realm URLs (https://<host>/auth/realms/<realm>) of further tenants whose callers may create jobs. The
+    # issuer of the realm of this installation is always allowed.
+    ADDITIONAL_ISSUERS: []
+    # Vault locations (<engine> or <engine>/<prefix>) a job may write its secret outputs to
+    SECRET_OUTPUT_PREFIXES:
+      - resources
+    SCHEME:
+      INTERNAL: http
+      EXTERNAL: https
+    HOST:
+      INTERNAL: "ansible-service"
+      EXTERNAL: "{{ SLM_HOSTNAME }}"
+    PORT:
+      INTERNAL: 9030
+      EXTERNAL: 9030
+    PATH:
+      INTERNAL: "/ansible-service"
+      EXTERNAL: "/ansible-service"
+    DATABASE:
+      VERSION: 10.5
+      HOST:
+        INTERNAL: "ansible-service-database"
+        EXTERNAL: "{{ SLM_HOSTNAME }}"
+      PORT:
+        INTERNAL: 3306
+        EXTERNAL: 3330
+    DOCKER:
+      # The ansible-service never mounts the Docker socket, it talks to this proxy (internal network, no published port)
+      SOCKET_PROXY_IMAGE: "tecnativa/docker-socket-proxy:v0.5.0"
+      SOCKET_PROXY_HOST: "docker-socket-proxy"
+      SOCKET_PROXY_PORT: 2375
+      # Log streams and container waits stay open as long as a job runs
+      SOCKET_PROXY_TIMEOUT: 6h
+      # Network of the job containers (created by the installer, not part of the compose project)
+      JOB_NETWORK: "slm-jobs"
+
   SERVICE_MANAGEMENT:
     ENABLED: true
     IMAGE: "ghcr.io/eclipse-slm/slm/service-management:{{ SLM_VERSION }}"

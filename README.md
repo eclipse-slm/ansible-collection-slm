@@ -2,7 +2,7 @@
 
 ## Summary
 
-This is an Ansible collection named `eclipse.slm` (version 1.0.0) designed to manage the Eclipse SLM (Service Lifecycle Manager) application deployment and lifecycle.
+This is an Ansible collection named `eclipse.slm` (version 1.1.0) designed to manage the Eclipse SLM (Service Lifecycle Manager) application deployment and lifecycle.
 
 ### Structure
 

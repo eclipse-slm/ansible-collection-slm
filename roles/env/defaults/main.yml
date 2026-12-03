@@ -560,7 +560,7 @@ ENV:
       INTERNAL: "/irs"
       EXTERNAL: "/irs"
     CONFIG:
-    aas-servers: []
+      aas-servers: []
 
   GRAFANA:
     ENABLED: true

@@ -22,3 +22,11 @@
       description: "Group for service account of client '{{ item.client_id }}'"
   loop: "{{ keycloak_clients }}"
   when: item.create_backend_service_group | default(false)
+
+- name: "SLM | Create Keycloak audience mappers for resource servers"
+  ansible.builtin.include_tasks: "create_keycloak_audience_mapper.yml"
+  vars:
+    _audience_mapper: "{{ item }}"
+  loop: "{{ keycloak_audience_mappers }}"
+  loop_control:
+    label: "{{ item.client_id }} -> {{ item.included_client_audience }}"

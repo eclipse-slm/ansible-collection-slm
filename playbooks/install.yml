@@ -72,7 +72,6 @@
         - eclipse.slm.keycloak
         - eclipse.slm.rabbitmq
         - eclipse.slm.minio
-        - eclipse.slm.awx
         - eclipse.slm.aas
         - eclipse.slm.monitoring
         - eclipse.slm.discovery
@@ -96,7 +95,6 @@
         - { name: "eclipse.slm.consul" }
         - { name: "eclipse.slm.rabbitmq" }
         - { name: "eclipse.slm.minio" }
-        - { name: "eclipse.slm.awx" }
         - { name: "eclipse.slm.aas" }
         - { name: "eclipse.slm.monitoring" }
         - { name: "eclipse.slm.grafana", when: "{{ (ENV.GRAFANA.ENABLED | bool) | default(false) }}" }

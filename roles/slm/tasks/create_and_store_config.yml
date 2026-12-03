@@ -93,12 +93,6 @@
           host: "{{ ENV.AAS.AAS_REPOSITORY.HOST.INTERNAL }}"
           port: "{{ ENV.AAS.AAS_REPOSITORY.PORT.INTERNAL }}"
           path: "{{ ENV.AAS.AAS_REPOSITORY.PATH.INTERNAL }}"
-      awx:
-        scheme: "{{ ENV.AWX.SCHEME.INTERNAL }}"
-        host: "{{ ENV.AWX.HOST.INTERNAL }}"
-        port: "{{ ENV.AWX.PORT.INTERNAL }}"
-        username: "{{ awx_config.users.admin.username }}"
-        password: "{{ awx_config.users.admin.password }}"
       consul:
         acl-token: "{{ consul_app_token }}"
       spring:
@@ -121,7 +115,7 @@
       database:
         host: "{{ database_host }}"
         port: "{{ database_port }}"
-        username: "{{ _app_name }}"
+        username: "{{ database_user_username | default(_app_name) }}"
         password: "{{ database_user_password }}"
         root_password: "{{ database_root_password }}"
         schema: "{{ database_schema }}"

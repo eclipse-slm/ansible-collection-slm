@@ -11,7 +11,6 @@
       - vault
       - consul
       - keycloak
-      - awx
       - traefik
       - minio
       - aas-gui
@@ -22,6 +21,9 @@
       - service-management
       - platform-management
       - resource-management
+      - ansible-service
+      - ansible-service-database
+      - docker-socket-proxy
       - notification-service
       - catalog
       - ui
@@ -35,6 +37,7 @@
       - 9001
       - 9010
       - 9020
+      - 9030
       - 9080
       - 9090
   tasks:

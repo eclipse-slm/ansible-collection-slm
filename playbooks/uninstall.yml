@@ -67,6 +67,12 @@
         name: "{{ compose_project_name }}_default"
         state: absent
 
+    - name: Remove network of the ansible-service job containers
+      community.docker.docker_network:
+        name: "{{ ENV.ANSIBLE_SERVICE.DOCKER.JOB_NETWORK }}"
+        state: absent
+        force: true
+
     - name: Remove all unused Docker objects (system prune)
       community.docker.docker_prune:
         containers: true

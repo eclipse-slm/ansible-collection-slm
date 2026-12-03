@@ -19,7 +19,6 @@ services:
       - "{{ ENV.SLM_HOSTNAME }}:host-gateway"
     environment:
       KEYCLOAK_URL: "{{ keycloak.url.external_without_port }}"
-      AWX_URL: "{{ awx.url.external }}"
       BASYX_AAS_GUI_URL: "{{ aas.aas_gui.url.proxy }}"
       CONSUL_TOKEN: "{{ app_configs['resource_management']['consul']['acl-token'] }}"
       NOTIFICATION_SERVICE_URL: "{{ notification_service.url.proxy }}"
@@ -114,6 +113,7 @@ services:
       CONSUL_HOST: "{{ app_configs['resource_management']['consul']['host'] }}"
       CONSUL_PORT: "{{ app_configs['resource_management']['consul']['port'] }}"
       CONSUL_ACLTOKEN: "{{ app_configs['resource_management']['consul']['acl-token'] }}"
+      ANSIBLE_EE_VERSION: "{{ ENV.ANSIBLE_SERVICE.EE_VERSION }}"
 {% for key, value in (ENV.RESOURCE_MANAGEMENT.INIT.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"
 {% endfor %}

@@ -1,34 +1,74 @@
 ---
 # Purpose: assert that the instance really ended up in the expected state.
 # Molecule calls this playbook with `molecule verify`.
+# The uninstall only removes Docker objects of SLM (no global prune), so only those are checked. The installer
+# (compose project eclipse-slm-installer, images ghcr.io/eclipse-slm/slm/installer-*) is not part of the SLM stack.
 - name: Verify
   hosts: "{{ target_host | default('localhost') }}"
   gather_facts: false
   become: true
+  vars:
+    compose_project_name: eclipse-slm
+    job_network: slm-jobs
   tasks:
-    - name: Gather Docker facts
+    - name: Gather Docker facts of the SLM compose project
       community.docker.docker_host_info:
         containers: true
-        images: true
+        containers_all: true
+        containers_filters:
+          label: "com.docker.compose.project={{ compose_project_name }}"
         volumes: true
+        volumes_filters:
+          label: "com.docker.compose.project={{ compose_project_name }}"
         networks: true
+        networks_filters:
+          label: "com.docker.compose.project={{ compose_project_name }}"
       register: docker_info
 
-    - name: Verify all Docker resource lists are empty
+    - name: Gather job containers of the ansible-service
+      community.docker.docker_host_info:
+        containers: true
+        containers_all: true
+        containers_filters:
+          label: "slm.job-id"
+      register: docker_info_jobs
+
+    - name: Gather images and networks
+      community.docker.docker_host_info:
+        images: true
+        networks: true
+      register: docker_info_all
+
+    - name: Verify no SLM Docker objects are left
+      vars:
+        slm_images: >-
+          {{ docker_info_all.images | map(attribute='RepoTags') | map('default', [], true) | flatten
+             | select('match', 'ghcr.io/eclipse-slm/')
+             | reject('match', 'ghcr.io/eclipse-slm/slm/installer-')
+             | list }}
+        slm_networks: >-
+          {{ (docker_info.networks | map(attribute='Name') | list)
+             + (docker_info_all.networks | map(attribute='Name')
+                | select('in', [compose_project_name ~ '_default', job_network]) | list) }}
       ansible.builtin.assert:
-        that: item.count == item.expected
-        fail_msg: "Verification failed: Found {{ item.count }} Docker {{ item.type }}(s) on the host."
-        success_msg: "Clean: No Docker {{ item.type }} found."
+        that: item.count | int == 0
+        fail_msg: "Verification failed: Found {{ item.count }} SLM Docker {{ item.type }}(s) on the host: {{ item.names }}"
+        success_msg: "Clean: No SLM Docker {{ item.type }} found."
       loop:
         - type: "containers"
           count: "{{ docker_info.containers | length }}"
-          expected: 0
-        - type: "images"
-          count: "{{ docker_info.images | length }}"
-          expected: 0
+          names: "{{ docker_info.containers | map(attribute='Names') | list }}"
+        - type: "job containers"
+          count: "{{ docker_info_jobs.containers | length }}"
+          names: "{{ docker_info_jobs.containers | map(attribute='Names') | list }}"
         - type: "volumes"
           count: "{{ docker_info.volumes | length }}"
-          expected: 0
+          names: "{{ docker_info.volumes | map(attribute='Name') | list }}"
+        - type: "images"
+          count: "{{ slm_images | length }}"
+          names: "{{ slm_images }}"
         - type: "networks"
-          count: "{{ docker_info.networks | length }}"
-          expected: 3 # ["bridge", "host", "none"] are default networks that always exist
+          count: "{{ slm_networks | length }}"
+          names: "{{ slm_networks }}"
+      loop_control:
+        label: "{{ item.type }}"

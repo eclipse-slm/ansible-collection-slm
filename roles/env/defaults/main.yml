@@ -1,6 +1,20 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # defaults file for env
+
+# Environment variables that must be set (non-empty) when the role runs. The install needs all of them; playbooks that
+# do not need e.g. hostname and IP (uninstall) pass a shorter list. Inputs that are not required may be empty, values
+# of ENV derived from them are then empty as well.
+slm_env_required_inputs:
+  - SLM_VERSION
+  - SLM_HOSTNAME
+  - SLM_IP
+  - INSTALL_DIRECTORY
+
+# Create the config/deployment directories and write env.yml to INSTALL_DIRECTORY. Disabled by the uninstall, which
+# must not overwrite env.yml of the installation with values derived from empty inputs.
+slm_env_write_files: true
+
 TRAEFIK_HTTP_PORT: 80
 TRAEFIK_HTTPS_PORT: 443
 

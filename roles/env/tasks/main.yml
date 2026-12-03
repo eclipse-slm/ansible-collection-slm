@@ -10,21 +10,21 @@
     ENV_DIRECTORY: "{{ lookup('ansible.builtin.env', 'ENV_DIRECTORY') | default('/env', true) }}"
 
 ### Inputs:
-- name: "SLM | ENV | Assert Inputs are set (SLM_VERSION, SLM_HOSTNAME, SLM_IP, INSTALL_DIRECTORY)"
+# Which of the inputs are required is configurable (slm_env_required_inputs, see defaults/main.yml): the install needs all
+# of them, the uninstall only INSTALL_DIRECTORY. Inputs that are not required may be empty.
+- name: "SLM | ENV | Assert required inputs are set ({{ slm_env_required_inputs | join(', ') }})"
   ansible.builtin.assert:
     that:
-      - item.value is defined
-      - item.value | length > 0
-    fail_msg: "Required environment variable '{{ item.name }}' is not set."
-  loop:
-    - name: SLM_VERSION
-      value: "{{ SLM_VERSION }}"
-    - name: SLM_HOSTNAME
-      value: "{{ SLM_HOSTNAME }}"
-    - name: SLM_IP
-      value: "{{ SLM_IP }}"
-    - name: INSTALL_DIRECTORY
-      value: "{{ INSTALL_DIRECTORY }}"
+      - item in slm_env_inputs
+      - slm_env_inputs[item] | length > 0
+    fail_msg: "Required environment variable '{{ item }}' is not set."
+  loop: "{{ slm_env_required_inputs }}"
+  vars:
+    slm_env_inputs:
+      SLM_VERSION: "{{ SLM_VERSION }}"
+      SLM_HOSTNAME: "{{ SLM_HOSTNAME }}"
+      SLM_IP: "{{ SLM_IP }}"
+      INSTALL_DIRECTORY: "{{ INSTALL_DIRECTORY }}"
 
 - name: "SLM | ENV | Init ENV based on defaults"
   ansible.builtin.set_fact:
@@ -76,6 +76,7 @@
     - "{{ include_vars_env_override }}"
 
 - name: "SLM | ENV | Create directories required by installer"
+  when: slm_env_write_files | bool
   ansible.builtin.file:
     path: "{{ INSTALL_DIRECTORY }}/{{ item }}"
     state: directory
@@ -85,6 +86,7 @@
     - deployment
 
 - name: "SLM | ENV | Write env.yml to {{ INSTALL_DIRECTORY }} directory"
+  when: slm_env_write_files | bool
   ansible.builtin.copy:
     content: "{{ ENV | to_nice_yaml }}"
     dest: "{{ INSTALL_DIRECTORY }}/env.yml"

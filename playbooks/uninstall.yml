@@ -1,3 +1,14 @@
+# Removes an SLM installation from the host. Only Docker objects of SLM are touched; other containers, images,
+# volumes, networks and the build cache of the host are left alone (no docker prune):
+#   - containers of the compose project (label com.docker.compose.project=<ENV.COMPOSE_PROJECT_NAME>)
+#   - leftover job containers of the ansible-service (label slm.job-id)
+#   - volumes and networks of the compose project and the network of the job containers
+#   - images used by the removed containers and the execution environment images of the ansible-service
+#     (ghcr.io/eclipse-slm/ansible-ee-*, all tags), unless still used by another container. Set the environment
+#     variable SLM_UNINSTALL_REMOVE_IMAGES=false (or the extra var slm_uninstall_remove_images=false) to keep the
+#     images, e.g. for a fast reinstall.
+#
+# Required input: INSTALL_DIRECTORY (environment variable). SLM_VERSION, SLM_HOSTNAME and SLM_IP are not needed.
 - name: "Uninstall SLM"
   hosts: "{{ target_host | default('localhost') }}"
   gather_facts: true
@@ -5,26 +16,35 @@
   vars:
     ansible_python_interpreter: /usr/bin/python3
     compose_project_name: "{{ ENV.COMPOSE_PROJECT_NAME }}"
+    slm_uninstall_remove_images: "{{ lookup('ansible.builtin.env', 'SLM_UNINSTALL_REMOVE_IMAGES') | default('true', true) }}"
+    # Label of the job containers started by the ansible-service (DockerJobContainerLauncher.LABEL_JOB_ID)
+    slm_uninstall_job_label: "slm.job-id"
+    # Repositories of the execution environment images pulled by the ansible-service (all tags are removed)
+    slm_uninstall_ee_image_prefix: "ghcr.io/eclipse-slm/ansible-ee-"
   pre_tasks:
     - name: "Set environment facts"
       ansible.builtin.set_fact:
-        SLM_HOSTNAME: "{{ lookup('ansible.builtin.env', 'SLM_HOSTNAME') }}"
-        SLM_IP: "{{ lookup('ansible.builtin.env', 'SLM_IP') }}"
         INSTALL_DIRECTORY: "{{ lookup('ansible.builtin.env', 'INSTALL_DIRECTORY') }}"
 
-    - name: "Assert intputs for uninstall.yml"
+    - name: "Assert inputs for uninstall.yml"
       ansible.builtin.assert:
         that:
-          - (SLM_HOSTNAME is defined) and (SLM_HOSTNAME | length > 0)
-          - (SLM_IP is defined) and (SLM_IP | length > 0)
           - (INSTALL_DIRECTORY is defined) and (INSTALL_DIRECTORY | length > 0)
-        fail_msg: "SLM_HOSTNAME, SLM_IP and INSTALL_DIRECTORY must be set as environment variables before running uninstall.yml"
+          - INSTALL_DIRECTORY is abs
+          - INSTALL_DIRECTORY | regex_replace('/+$', '') | length > 0
+        fail_msg: "INSTALL_DIRECTORY must be set as environment variable (absolute path, not '/') before running uninstall.yml"
 
     - name: Include env role from eclipse.slm collection
       ansible.builtin.include_role:
         name: eclipse.slm.env
+      vars:
+        # The uninstall only needs ENV.COMPOSE_PROJECT_NAME and ENV.ANSIBLE_SERVICE.DOCKER.JOB_NETWORK (defaults or
+        # env.custom.yml), hostname, IP and version are not required.
+        slm_env_required_inputs:
+          - INSTALL_DIRECTORY
+        slm_env_write_files: false
   tasks:
-    - name: Get running containers, volumes and networks
+    - name: Get containers and volumes of the SLM compose project
       community.docker.docker_host_info:
         containers: true
         containers_filters:
@@ -34,14 +54,32 @@
         volumes_filters:
           label: "com.docker.compose.project={{ compose_project_name }}"
         networks: true
+        networks_filters:
+          label: "com.docker.compose.project={{ compose_project_name }}"
+        verbose_output: true
       register: docker_info
+
+    - name: Get leftover job containers of the ansible-service
+      community.docker.docker_host_info:
+        containers: true
+        containers_filters:
+          label: "{{ slm_uninstall_job_label }}"
+        containers_all: true
+        verbose_output: true
+      register: docker_info_jobs
+
+    # Collected before the containers are removed: afterwards it is unknown which images SLM used
+    - name: Collect SLM containers
+      ansible.builtin.set_fact:
+        slm_containers: "{{ docker_info.containers + docker_info_jobs.containers }}"
 
     - name: Remove containers
       community.docker.docker_container:
         name: "{{ item }}"
         state: absent
+        force_kill: true
         keep_volumes: false
-      loop: "{{ docker_info.containers | map(attribute='Id') | list }}"
+      loop: "{{ slm_containers | map(attribute='Id') | unique | list }}"
       async: 60
       poll: 0
       register: async_loop
@@ -62,10 +100,11 @@
         state: absent
       loop: "{{ docker_info.volumes | map(attribute='Name') | list }}"
 
-    - name: Remove network
+    - name: Remove networks of the SLM compose project
       community.docker.docker_network:
-        name: "{{ compose_project_name }}_default"
+        name: "{{ item }}"
         state: absent
+      loop: "{{ (docker_info.networks | map(attribute='Name') | list + [compose_project_name ~ '_default']) | unique | list }}"
 
     - name: Remove network of the ansible-service job containers
       community.docker.docker_network:
@@ -73,15 +112,55 @@
         state: absent
         force: true
 
-    - name: Remove all unused Docker objects (system prune)
-      community.docker.docker_prune:
-        containers: true
-        images: true
-        images_filters:
-          dangling: false
-        networks: true
-        volumes: true
-        builder_cache: true
+    - name: Remove SLM images
+      when: slm_uninstall_remove_images | bool
+      block:
+        - name: Get remaining containers and images
+          community.docker.docker_host_info:
+            containers: true
+            containers_all: true
+            images: true
+            verbose_output: true
+          register: docker_info_remaining
+
+        - name: Determine images to remove
+          vars:
+            # Images still used by another (non-SLM) container, running or stopped, are kept
+            images_in_use: "{{ docker_info_remaining.containers | map(attribute='ImageID') | unique | list }}"
+            # Image references (name:tag) as used by the removed containers
+            container_images: >-
+              {{ slm_containers
+                 | rejectattr('ImageID', 'in', images_in_use)
+                 | map(attribute='Image') | unique | list }}
+            # All tags of the execution environment images pulled by the ansible-service
+            ee_images: >-
+              {{ docker_info_remaining.images
+                 | rejectattr('Id', 'in', images_in_use)
+                 | map(attribute='RepoTags') | map('default', [], true) | flatten
+                 | select('match', slm_uninstall_ee_image_prefix | regex_escape)
+                 | list }}
+          ansible.builtin.set_fact:
+            slm_images_to_remove: "{{ (container_images + ee_images) | unique | list }}"
+
+        - name: Remove images used by SLM
+          community.docker.docker_image:
+            name: "{{ item }}"
+            state: absent
+          loop: "{{ slm_images_to_remove }}"
+          register: remove_images
+          # Images in use by other containers are filtered out above. If Docker still refuses to remove an image (e.g.
+          # an image id referenced by several tags, or a container created meanwhile), it is kept and reported below
+          # instead of failing the uninstall.
+          failed_when: false
+
+        - name: Report images that were kept
+          vars:
+            kept: "{{ remove_images.results | selectattr('msg', 'defined') | selectattr('msg', 'search', 'Error') | list }}"
+          ansible.builtin.debug:
+            msg: "Image '{{ item.item }}' was kept: {{ item.msg }}"
+          loop: "{{ kept }}"
+          loop_control:
+            label: "{{ item.item }}"
 
     - name: Remove directories of SLM installation
       ansible.builtin.file:
@@ -93,4 +172,6 @@
 
     - name: "Display uninstallation success message"
       ansible.builtin.debug:
-        msg: "Eclipse Service Lifecycle Management version '{{ ENV.SLM_VERSION }}' successfully uninstalled"
+        msg: >-
+          Eclipse Service Lifecycle Management{{ (" version '" ~ ENV.SLM_VERSION ~ "'") if (ENV.SLM_VERSION | default('') | length > 0) else '' }}
+          successfully uninstalled

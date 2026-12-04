@@ -17,7 +17,7 @@ This is an Ansible collection named `eclipse.slm` (version 1.1.0) designed to ma
    - Reads environment variables (`SLM_VERSION`, `SLM_HOSTNAME`, `SLM_IP`, `INSTALL_DIRECTORY`)
    - Validates required inputs using Ansible's assert module
    - Supports custom configuration via optional `env.custom.yml` and `env.override.yml` files
-   - Configures Docker Compose settings including Traefik reverse proxy, SLM catalog service, and user management
+   - Configures Docker Compose settings including Traefik reverse proxy and user management
    - Manages Docker image registries and logging configuration
 
 2. **Playbooks:**

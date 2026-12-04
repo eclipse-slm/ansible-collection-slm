@@ -64,7 +64,6 @@
           NodeMeta:
             slm_hostname: "{{ ENV.SLM_HOSTNAME }}"
             slm_ip: "{{ ENV.SLM_IP }}"
-            catalog_service_url: "{{ catalog_service.url.proxy }}"
             notification_service_url: "{{ notification_service.url.proxy }}"
             information_service_url: "{{ information_service.url.proxy }}"
             irs_url: "{{ irs.url.proxy }}"

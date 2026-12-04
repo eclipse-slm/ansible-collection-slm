@@ -101,11 +101,6 @@
     traefik:
       url:
         api: "{{ ENV.TRAEFIK.SCHEME.INTERNAL }}://{{ ENV.TRAEFIK.HOST.EXTERNAL }}:{{ ENV.TRAEFIK.API_PORT }}"
-    catalog_service:
-      url:
-        internal: "{{ ENV.SLM_CATALOG_SERVICE.SCHEME.INTERNAL }}://{{ ENV.SLM_CATALOG_SERVICE.HOST.INTERNAL }}:{{ ENV.SLM_CATALOG_SERVICE.PORT.INTERNAL }}{{ ENV.SLM_CATALOG_SERVICE.PATH.INTERNAL }}"
-        external: "{{ ENV.SLM_CATALOG_SERVICE.SCHEME.EXTERNAL }}://{{ ENV.SLM_CATALOG_SERVICE.HOST.EXTERNAL }}:{{ ENV.SLM_CATALOG_SERVICE.PORT.EXTERNAL }}{{ ENV.SLM_CATALOG_SERVICE.PATH.EXTERNAL }}"
-        proxy: "{{ ENV.TRAEFIK.SCHEME.EXTERNAL }}://{{ ENV.TRAEFIK.HOST.EXTERNAL }}:{{ ENV.TRAEFIK.HTTPS_PORT }}{{ ENV.SLM_CATALOG_SERVICE.PATH.EXTERNAL }}"
     notification_service:
       url:
         internal: "{{ ENV.NOTIFICATION_SERVICE.SCHEME.INTERNAL }}://{{ ENV.NOTIFICATION_SERVICE.HOST.INTERNAL }}:{{ ENV.NOTIFICATION_SERVICE.PORT.INTERNAL }}{{ ENV.NOTIFICATION_SERVICE.PATH.INTERNAL }}"
@@ -207,8 +202,6 @@
 - name: "SLM | ENV | Print global facts"
   ansible.builtin.debug:
     msg:
-      catalog_service_internal: "{{ catalog_service.url.internal }}"
-      catalog_service_external: "{{ catalog_service.url.external }}"
       notification_service_internal: "{{ notification_service.url.internal }}"
       notification_service_external: "{{ notification_service.url.external }}"
       information_service_internal: "{{ information_service.url.internal }}"

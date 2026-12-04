@@ -16,14 +16,13 @@
 
     - name: "Render SLM docker compose templates"
       ansible.builtin.set_fact:
-        slm_compose: "{{ _slm_platform_management_compose | combine(_slm_compose, _slm_catalog_compose, recursive=true) }}"
+        slm_compose: "{{ _slm_platform_management_compose | combine(_slm_compose, recursive=true) }}"
       vars:
         _slm_templates_dir: "{{ lookup('env', 'MOLECULE_PROJECT_DIRECTORY') }}/templates"
         _slm_template_vars:
           app_configs: "{{ slm_download_placeholder_app_configs }}"
         _slm_platform_management_compose: "{{ lookup('template', _slm_templates_dir ~ '/slm-platform-management.yml', template_vars=_slm_template_vars) | from_yaml }}"
         _slm_compose: "{{ lookup('template', _slm_templates_dir ~ '/slm.yml', template_vars=_slm_template_vars) | from_yaml }}"
-        _slm_catalog_compose: "{{ (lookup('template', _slm_templates_dir ~ '/catalog.yml', template_vars=_slm_template_vars) | from_yaml) if (ENV.SLM_CATALOG_SERVICE.ENABLED | default(true) | bool) else {} }}"
 
   tasks:
     - name: "Extract images from docker compose"

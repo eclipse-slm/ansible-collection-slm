@@ -25,7 +25,6 @@
       - ansible-service-database
       - docker-socket-proxy
       - notification-service
-      - catalog
       - ui
     exposed_ports:
       - 80

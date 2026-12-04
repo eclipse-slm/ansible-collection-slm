@@ -25,7 +25,6 @@ services:
       PLATFORM_MANAGEMENT_URL: "{{ platform_management.url.proxy }}"
       RESOURCE_MANAGEMENT_URL: "{{ resource_management.url.proxy }}"
       SERVICE_MANAGEMENT_URL: "{{ service_management.url.proxy }}"
-      CATALOG_SERVICE_URL: "{{ catalog_service.url.proxy }}"
 {% for key, value in (ENV.UI.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"
 {% endfor %}

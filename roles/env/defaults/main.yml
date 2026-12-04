@@ -59,33 +59,6 @@ ENV:
     API_PORT: 7071
     ADDITIONAL_CONFIG:
 
-  SLM_CATALOG_SERVICE:
-    ENABLED: true
-    IMAGE: "ghcr.io/eclipse-slm/slm/catalog:{{ SLM_VERSION }}"
-    ADDITIONAL_ENVIRONMENT: {}
-    SERVICE_UI_PORT: 10001
-    SCHEME:
-      INTERNAL: http
-      EXTERNAL: https
-    HOST:
-      INTERNAL: "catalog-service"
-      EXTERNAL: "{{ SLM_HOSTNAME }}"
-    PORT:
-      INTERNAL: 10000
-      EXTERNAL: 10000
-    PATH:
-      INTERNAL: "/catalog-service"
-      EXTERNAL: "/catalog-service"
-    DATABASE:
-      IMAGE: "mariadb:10.5"
-      VERSION: 10.5
-      PORT:
-        INTERNAL: 3306
-        EXTERNAL: 3300
-      HOST:
-        INTERNAL: "catalog-database"
-        EXTERNAL: "{{ SLM_HOSTNAME }}"
-
   UI:
     ENABLED: true
     IMAGE: "ghcr.io/eclipse-slm/slm/ui:{{ SLM_VERSION }}"

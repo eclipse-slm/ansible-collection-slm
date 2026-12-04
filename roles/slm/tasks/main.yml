@@ -59,13 +59,6 @@
       host: "{{ ENV.INFORMATION_SERVICE.HOST.INTERNAL }}"
       port: "{{ ENV.INFORMATION_SERVICE.PORT.INTERNAL | int }}"
       consul_app_token: "{{ ENV.CONSUL.MASTER_TOKEN }}"
-    - app_name: catalog_service
-      database_host: "{{ ENV.SLM_CATALOG_SERVICE.DATABASE.HOST.INTERNAL }}"
-      database_port: "{{ ENV.SLM_CATALOG_SERVICE.DATABASE.PORT.INTERNAL }}"
-      scheme: "{{ ENV.SLM_CATALOG_SERVICE.SCHEME.INTERNAL }}"
-      host: "{{ ENV.SLM_CATALOG_SERVICE.HOST.INTERNAL }}"
-      port: "{{ ENV.SLM_CATALOG_SERVICE.PORT.INTERNAL | int }}"
-      consul_app_token: "{{ ENV.CONSUL.MASTER_TOKEN }}"
 
 - name: "SLM | Create RabbitMQ exchanges"
   ansible.builtin.include_role:
@@ -206,7 +199,3 @@
       - "frontend"
       - "exposed"
       - "traefik.http.routers.ui.rule=PathPrefix(`/`)"
-
-- name: "SLM | Start SLM components | Catalog Service"
-  ansible.builtin.include_tasks: "deploy_catalog.yml"
-  when: ENV.SLM_CATALOG_SERVICE.ENABLED | default(true)

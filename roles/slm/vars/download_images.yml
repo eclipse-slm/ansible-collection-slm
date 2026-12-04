@@ -19,7 +19,6 @@ _slm_download_placeholder_service: &slm_download_placeholder_service
 
 slm_download_placeholder_app_configs:
   ansible-service: *slm_download_placeholder_service
-  catalog_service: *slm_download_placeholder_service
   information_service: *slm_download_placeholder_service
   notification_service: *slm_download_placeholder_service
   platform_management: *slm_download_placeholder_service

@@ -2,7 +2,7 @@
 # Purpose: assert that the instance really ended up in the expected state.
 # Molecule calls this playbook with `molecule verify`.
 # The uninstall only removes Docker objects of SLM (no global prune), so only those are checked. The installer
-# (compose project eclipse-slm-installer, images ghcr.io/eclipse-slm/slm/installer-*) is not part of the SLM stack.
+# (compose project eclipse-slm-installer, images ghcr.io/eclipse-slm/slm-installer/installer-*) is not part of the SLM stack.
 - name: Verify
   hosts: "{{ target_host | default('localhost') }}"
   gather_facts: false
@@ -44,7 +44,7 @@
         slm_images: >-
           {{ docker_info_all.images | map(attribute='RepoTags') | map('default', [], true) | flatten
              | select('match', 'ghcr.io/eclipse-slm/')
-             | reject('match', 'ghcr.io/eclipse-slm/slm/installer-')
+             | reject('match', 'ghcr.io/eclipse-slm/slm-installer/installer-')
              | list }}
         slm_networks: >-
           {{ (docker_info.networks | map(attribute='Name') | list)

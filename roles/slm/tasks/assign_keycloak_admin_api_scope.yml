@@ -1,0 +1,45 @@
+---
+# Keycloak 26.8.2 checks that tokens sent to the Admin REST API were issued for it: the token needs the audience of the
+# realm's Admin API, which the built-in client scope 'kc-admin-api' adds. The service accounts of the SLM services use the
+# Admin REST API (e.g. Platform Management to create users), so the scope is assigned to them as a default scope.
+# Keycloak versions before 26.8.2 do not have the scope; then nothing is assigned.
+
+### Inputs
+- name: "SLM | Assert inputs of 'assign_keycloak_admin_api_scope.yml'"
+  ansible.builtin.assert:
+    that:
+      - (keycloak_access_token is defined) and (keycloak_access_token|length > 0)
+      - (_admin_api_scope_client_id is defined) and (_admin_api_scope_client_id|length > 0)
+
+- name: "SLM | Get the client scopes of the realm"
+  ansible.builtin.uri:
+    url: "{{ keycloak.url.external }}/admin/realms/{{ ENV.KEYCLOAK.REALM }}/client-scopes"
+    validate_certs: false
+    method: GET
+    headers:
+      authorization: "Bearer {{ keycloak_access_token }}"
+    return_content: true
+  register: _admin_api_scope_client_scopes
+
+- name: "SLM | Assign the client scope 'kc-admin-api' as default scope of client '{{ _admin_api_scope_client_id }}'"
+  when: _admin_api_scope_id | length > 0
+  vars:
+    _admin_api_scope_id: "{{ (_admin_api_scope_client_scopes.json | selectattr('name', 'equalto', 'kc-admin-api') | map(attribute='id') | list | first) | default('') }}"
+  block:
+    - name: "SLM | Get Keycloak client '{{ _admin_api_scope_client_id }}'"
+      ansible.builtin.include_role:
+        name: eclipse-slm.keycloak_client
+        tasks_from: clients/get_client_by_client_id.yml
+      vars:
+        _keycloak_access_token: "{{ keycloak_access_token }}"
+        _keycloak_realm_name: "{{ ENV.KEYCLOAK.REALM }}"
+        _keycloak_client_id: "{{ _admin_api_scope_client_id }}"
+
+    - name: "SLM | Add 'kc-admin-api' to the default scopes of client '{{ _admin_api_scope_client_id }}'"
+      ansible.builtin.uri:
+        url: "{{ keycloak.url.external }}/admin/realms/{{ ENV.KEYCLOAK.REALM }}/clients/{{ keycloak_client.id }}/default-client-scopes/{{ _admin_api_scope_id }}"
+        validate_certs: false
+        method: PUT
+        headers:
+          authorization: "Bearer {{ keycloak_access_token }}"
+        status_code: 204

@@ -8,6 +8,15 @@
     _keycloak_client: "{{ item }}"
   loop: "{{ keycloak_clients }}"
 
+- name: "SLM | Assign the Admin API scope to the service accounts of clients"
+  ansible.builtin.include_tasks: "assign_keycloak_admin_api_scope.yml"
+  vars:
+    _admin_api_scope_client_id: "{{ item.client_id }}"
+  loop: "{{ keycloak_clients }}"
+  loop_control:
+    label: "{{ item.client_id }}"
+  when: (item.service_accounts_enabled | default(false)) and (item.assign_client_role_to_service_account | default(false))
+
 - name: "SLM | Create Keycloak group for service account of clients"
   ansible.builtin.include_role:
     name: "eclipse-slm.keycloak_client"

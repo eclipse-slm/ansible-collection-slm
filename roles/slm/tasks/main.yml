@@ -47,6 +47,7 @@
       host: "{{ ENV.ANSIBLE_SERVICE.HOST.INTERNAL }}"
       port: "{{ ENV.ANSIBLE_SERVICE.PORT.INTERNAL | int }}"
       consul_app_token: "{{ ENV.CONSUL.MASTER_TOKEN }}"
+      security_auth_api_key_enabled: true
     - app_name: notification_service
       database_host: "{{ ENV.NOTIFICATION_SERVICE.DATABASE.HOST.INTERNAL }}"
       database_port: "{{ ENV.NOTIFICATION_SERVICE.DATABASE.PORT.INTERNAL }}"

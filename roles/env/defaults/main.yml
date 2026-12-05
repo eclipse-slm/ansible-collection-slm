@@ -47,7 +47,7 @@ ENV:
       IS_ADMIN: true
 
   TRAEFIK:
-    IMAGE: "ghcr.io/eclipse-slm/traefik:v3.3.4"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/traefik:v3.3.4"
     SCHEME:
       INTERNAL: http
       EXTERNAL: https
@@ -137,7 +137,7 @@ ENV:
 
   MONITORING:
     PROMETHEUS:
-      IMAGE: "ghcr.io/eclipse-slm/monitoring-prometheus:v2.43.0"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/prometheus:v2.43.0"
       SCHEME:
         INTERNAL: http
         EXTERNAL: http
@@ -278,7 +278,7 @@ ENV:
   ADDITIONAL_SERVICES: {}
 
   CONSUL:
-    IMAGE: "ghcr.io/eclipse-slm/consul:1.22.3"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/consul:1.22.3"
     SCHEME:
       INTERNAL: http
       EXTERNAL: http
@@ -301,7 +301,7 @@ ENV:
     MASTER_TOKEN: ''
 
   KEYCLOAK:
-    IMAGE: "ghcr.io/eclipse-slm/keycloak:26.4.0"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/keycloak:26.8.2"
     SCHEME:
       INTERNAL: http
       EXTERNAL: https
@@ -329,7 +329,7 @@ ENV:
       ROOT_PASSWORD: ''
 
   VAULT:
-    IMAGE: "ghcr.io/eclipse-slm/vault:1.21.2"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/vault:1.21.2"
     SCHEME:
       INTERNAL: http
       EXTERNAL: http
@@ -383,7 +383,7 @@ ENV:
       USERNAME: mongoAdmin
       PASSWORD: mongoPassword
     AAS_BROKER:
-      IMAGE: "ghcr.io/eclipse-slm/aas/broker:2.0.22"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-broker:2.0.22"
       HOST:
         INTERNAL: "aas-broker"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

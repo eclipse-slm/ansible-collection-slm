@@ -1,0 +1,21 @@
+name: Stack versions
+
+# The images of slm-stack are pinned in roles/env/defaults/main.yml. This compares the pins with the versions slm-stack
+# builds, so a bump in slm-stack that the collection has not followed (or the other way round) does not go unnoticed.
+# On a schedule a difference is a failed run, which notifies the maintainers.
+on:
+  pull_request:
+    paths:
+      - roles/env/defaults/main.yml
+      - tools/check-stack-versions.sh
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Compare the pins with slm-stack
+        run: tools/check-stack-versions.sh

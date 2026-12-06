@@ -1,21 +1,52 @@
 name: Stack versions
 
-# The images of slm-stack are pinned in roles/env/defaults/main.yml. This compares the pins with the versions slm-stack
-# builds, so a bump in slm-stack that the collection has not followed (or the other way round) does not go unnoticed.
-# On a schedule a difference is a failed run, which notifies the maintainers.
+# The images of slm-stack are pinned in roles/env/defaults/main.yml (tools/check-stack-versions.sh).
+# - Pull requests that touch the pins: check that they match the versions slm-stack builds.
+# - Weekly (Sunday 21:45 Berlin time): follow slm-stack. slm-stack rebuilds its images at 21:00; every pin that differs
+#   from the version slm-stack builds is set to it, if that image is published, and committed to main. slm-installer and
+#   slm build at 22:00, so the installer image takes the new pins and the staging installation of slm tests them the same
+#   night. A differing image that is not published fails the run, which notifies the maintainers.
 on:
   pull_request:
     paths:
       - roles/env/defaults/main.yml
       - tools/check-stack-versions.sh
   schedule:
-    - cron: "0 6 * * 1"
+    - cron: '45 21 * * 0'
+      timezone: Europe/Berlin
   workflow_dispatch:
 
 jobs:
   check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - name: Compare the pins with slm-stack
         run: tools/check-stack-versions.sh
+
+  follow:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Set the pins to the published versions of slm-stack
+        id: update
+        run: |
+          status=0
+          tools/check-stack-versions.sh --update || status=$?
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Commit the changed pins
+        run: |
+          if git diff --quiet; then echo "The pins match slm-stack"; exit 0; fi
+          git diff
+          CHANGES=$(git diff -U0 roles/env/defaults/main.yml | grep -oE '^\+.*slm-stack/[a-z0-9-]+:[^"'"'"' ]+' | sed -E 's#.*slm-stack/##' | sort -u | paste -sd ' ')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Follow slm-stack: ${CHANGES}"
+          git push
+      - name: Fail if an image of slm-stack is not published
+        if: steps.update.outputs.status != '0'
+        run: exit 1

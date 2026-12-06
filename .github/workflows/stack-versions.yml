@@ -11,6 +11,8 @@ on:
     paths:
       - roles/env/defaults/main.yml
       - tools/check-stack-versions.sh
+      # Dependabot updates of the workflows: this is the only check of the repository
+      - .github/**
   schedule:
     - cron: '45 21 * * 0'
       timezone: Europe/Berlin

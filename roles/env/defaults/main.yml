@@ -47,7 +47,7 @@ ENV:
       IS_ADMIN: true
 
   TRAEFIK:
-    IMAGE: "ghcr.io/eclipse-slm/slm-stack/traefik:v3.3.7"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/traefik:v3.8.0"
     SCHEME:
       INTERNAL: http
       EXTERNAL: https
@@ -383,7 +383,7 @@ ENV:
       USERNAME: mongoAdmin
       PASSWORD: mongoPassword
     AAS_BROKER:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-broker:2.0.22"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-broker:2.0.23"
       HOST:
         INTERNAL: "aas-broker"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

@@ -47,7 +47,7 @@ ENV:
       IS_ADMIN: true
 
   TRAEFIK:
-    IMAGE: "ghcr.io/eclipse-slm/slm-stack/traefik:v3.3.4"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/traefik:v3.3.7"
     SCHEME:
       INTERNAL: http
       EXTERNAL: https

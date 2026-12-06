@@ -28,6 +28,7 @@ services:
       - "--providers.consul.endpoints=http://{{ ENV.CONSUL.HOST.INTERNAL }}:{{ ENV.CONSUL.PORT.INTERNAL }}"
     environment:
       SLM_HOSTNAME: "{{ ENV.SLM_HOSTNAME }}"
+      SLM_IP: "{{ ENV.SLM_IP }}"
       VAULT_APP_ROLE_ROLE_ID: "{{ app_configs['traefik']['vault']['app-role']['role-id'] }}"
       VAULT_APP_ROLE_SECRET_ID: "{{ app_configs['traefik']['vault']['app-role']['secret-id'] }}"
     networks:

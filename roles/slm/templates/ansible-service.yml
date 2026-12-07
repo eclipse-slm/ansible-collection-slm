@@ -63,7 +63,7 @@ services:
     volumes:
       - ansible-service-database_data:/var/lib/mysql
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "--silent" ]
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
 
   # The only component with access to the Docker socket. Allows containers, images and POST requests (create, start,
   # stop, wait, archive, delete, pull) and nothing else. Only reachable from the ansible-service (internal network,

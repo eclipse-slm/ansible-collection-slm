@@ -56,7 +56,7 @@ services:
     volumes:
       - platform-management-database_data:/var/lib/mysql
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "--silent" ]
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
 {% endif %}
 
 volumes:

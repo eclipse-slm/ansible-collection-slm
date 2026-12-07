@@ -42,7 +42,7 @@ services:
       test: [ "CMD", "curl", "-f", "http://localhost:{{ ENV.ANSIBLE_SERVICE.PORT.INTERNAL }}{{ ENV.ANSIBLE_SERVICE.PATH.INTERNAL }}/actuator/health" ]
 
   ansible-service-database:
-    image: "mariadb:{{ ENV.ANSIBLE_SERVICE.DATABASE.VERSION }}"
+    image: "{{ ENV.ANSIBLE_SERVICE.DATABASE.IMAGE }}"
     restart: unless-stopped
     logging:
       driver: "json-file"

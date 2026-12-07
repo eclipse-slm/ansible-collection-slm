@@ -51,7 +51,7 @@ services:
       - "{{ ENV.SLM_HOSTNAME }}:host-gateway"
 
   keycloak-database:
-    image: "mariadb:{{ ENV.KEYCLOAK.DATABASE.VERSION }}"
+    image: "{{ ENV.KEYCLOAK.DATABASE.IMAGE }}"
     restart: unless-stopped
     logging:
       driver: "json-file"

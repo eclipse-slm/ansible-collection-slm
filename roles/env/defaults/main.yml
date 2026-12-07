@@ -84,7 +84,7 @@ ENV:
       INTERNAL: "/platform-management"
       EXTERNAL: "/platform-management"
     DATABASE:
-      VERSION: 11.8
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mariadb:11.8.10"
       PORT:
         INTERNAL: 3306
         EXTERNAL: 3301
@@ -109,7 +109,7 @@ ENV:
       INTERNAL: "/notification-service"
       EXTERNAL: "/notification-service"
     DATABASE:
-      VERSION: 11.8
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mariadb:11.8.10"
       PORT:
         INTERNAL: 3306
         EXTERNAL: 3302
@@ -192,7 +192,7 @@ ENV:
       INTERNAL: "/resource-management"
       EXTERNAL: "/resource-management"
     DATABASE:
-      VERSION: 11.8
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mariadb:11.8.10"
       HOST:
         INTERNAL: "resource-management-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"
@@ -226,7 +226,7 @@ ENV:
       INTERNAL: "/ansible-service"
       EXTERNAL: "/ansible-service"
     DATABASE:
-      VERSION: 11.8
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mariadb:11.8.10"
       HOST:
         INTERNAL: "ansible-service-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"
@@ -264,7 +264,7 @@ ENV:
       INTERNAL: "/service-management"
       EXTERNAL: "/service-management"
     DATABASE:
-      VERSION: 11.8
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mariadb:11.8.10"
       HOST:
         INTERNAL: "service-management-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"
@@ -318,7 +318,7 @@ ENV:
     ADMIN_PASSWORD: 'password'
     REALM: fabos
     DATABASE:
-      VERSION: 11.8
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mariadb:11.8.10"
       HOST:
         INTERNAL: "keycloak-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

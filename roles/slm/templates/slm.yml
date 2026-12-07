@@ -70,7 +70,7 @@ services:
 
 {% if ENV.RESOURCE_MANAGEMENT.ENABLED | default(true) %}
   resource-management-database:
-    image: "mariadb:{{ ENV.RESOURCE_MANAGEMENT.DATABASE.VERSION }}"
+    image: "{{ ENV.RESOURCE_MANAGEMENT.DATABASE.IMAGE }}"
     restart: unless-stopped
     logging:
       driver: "json-file"
@@ -190,7 +190,7 @@ services:
 
 {% if ENV.SERVICE_MANAGEMENT.ENABLED | default(true) %}
   service-management-database:
-    image: "mariadb:{{ ENV.SERVICE_MANAGEMENT.DATABASE.VERSION }}"
+    image: "{{ ENV.SERVICE_MANAGEMENT.DATABASE.IMAGE }}"
     restart: unless-stopped
     logging:
       driver: "json-file"
@@ -249,7 +249,7 @@ services:
 
 {% if ENV.NOTIFICATION_SERVICE.ENABLED | default(true) %}
   notification-service-database:
-    image: "mariadb:{{ ENV.NOTIFICATION_SERVICE.DATABASE.VERSION }}"
+    image: "{{ ENV.NOTIFICATION_SERVICE.DATABASE.IMAGE }}"
     restart: unless-stopped
     logging:
       driver: "json-file"

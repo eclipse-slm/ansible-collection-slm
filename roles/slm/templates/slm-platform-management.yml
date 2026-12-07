@@ -35,7 +35,7 @@ services:
 
 {% if ENV.PLATFORM_MANAGEMENT.ENABLED | default(true) %}
   platform-management-database:
-    image: "mariadb:{{ ENV.RESOURCE_MANAGEMENT.DATABASE.VERSION }}"
+    image: "{{ ENV.RESOURCE_MANAGEMENT.DATABASE.IMAGE }}"
     restart: unless-stopped
     logging:
       driver: "json-file"

@@ -84,7 +84,7 @@ ENV:
       INTERNAL: "/platform-management"
       EXTERNAL: "/platform-management"
     DATABASE:
-      VERSION: 10.5
+      VERSION: 11.8
       PORT:
         INTERNAL: 3306
         EXTERNAL: 3301
@@ -109,7 +109,7 @@ ENV:
       INTERNAL: "/notification-service"
       EXTERNAL: "/notification-service"
     DATABASE:
-      VERSION: 10.5
+      VERSION: 11.8
       PORT:
         INTERNAL: 3306
         EXTERNAL: 3302
@@ -192,7 +192,7 @@ ENV:
       INTERNAL: "/resource-management"
       EXTERNAL: "/resource-management"
     DATABASE:
-      VERSION: 10.5
+      VERSION: 11.8
       HOST:
         INTERNAL: "resource-management-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"
@@ -226,7 +226,7 @@ ENV:
       INTERNAL: "/ansible-service"
       EXTERNAL: "/ansible-service"
     DATABASE:
-      VERSION: 10.5
+      VERSION: 11.8
       HOST:
         INTERNAL: "ansible-service-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"
@@ -264,7 +264,7 @@ ENV:
       INTERNAL: "/service-management"
       EXTERNAL: "/service-management"
     DATABASE:
-      VERSION: 10.5
+      VERSION: 11.8
       HOST:
         INTERNAL: "service-management-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

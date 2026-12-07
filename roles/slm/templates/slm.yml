@@ -91,7 +91,7 @@ services:
     volumes:
       - resource-management-database_data:/var/lib/mysql
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "--silent" ]
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
 {% endif %}
 
 {% if (ENV.RESOURCE_MANAGEMENT.ENABLED | default(true)) and (ENV.RESOURCE_MANAGEMENT.INIT.ENABLED | default(true)) %}
@@ -211,7 +211,7 @@ services:
     volumes:
       - service-management-database_data:/var/lib/mysql
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "--silent" ]
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
 {% endif %}
 
 {% if ENV.NOTIFICATION_SERVICE.ENABLED | default(true) %}
@@ -270,7 +270,7 @@ services:
     volumes:
       - notification-service-database_data:/var/lib/mysql
     healthcheck:
-      test: [ "CMD", "mysqladmin", "ping", "--silent" ]
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
 {% endif %}
 
 {% if ENV.INFORMATION_SERVICE.ENABLED | default(true) %}

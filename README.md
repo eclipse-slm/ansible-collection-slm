@@ -9,7 +9,10 @@ This is an Ansible collection named `eclipse.slm` (version 1.1.0) designed to ma
 - **Namespace:** `eclipse`
 - **Name:** `slm`
 - **License:** GPL-2.0-or-later
-- **Minimum Ansible Version:** 2.2
+- **Minimum ansible-core version:** 2.18 (`requires_ansible` in `meta/runtime.yml`); checked against ansible-core 2.22
+  (image `ghcr.io/eclipse-slm/ansible:2.22.1`, Python 3.14). Since ansible-core 2.22 generated secrets such as the
+  Consul master token are shown as `$REDACTED$` in the output; the token is stored in
+  `<INSTALL_DIRECTORY>/deployment/.env`.
 
 ### Main Components
 

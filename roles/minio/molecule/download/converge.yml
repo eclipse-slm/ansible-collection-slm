@@ -23,6 +23,6 @@
       ansible.builtin.async_status:
         jid: "{{ eclipse_slm_minio_download_images_job.ansible_job_id }}"
       register: eclipse_slm_minio_download_images_result
-      until: eclipse_slm_minio_download_images_result.finished
+      until: eclipse_slm_minio_download_images_result is finished
       retries: 60
       delay: 10

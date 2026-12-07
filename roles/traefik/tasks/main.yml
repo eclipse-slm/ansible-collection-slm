@@ -33,7 +33,7 @@
 
     - name: "Traefik | Set additional config based on ENV"
       ansible.builtin.set_fact:
-        _traefik_additional_config: "{{ ENV.TRAEFIK.ADDITIONAL_CONFIG | from_yaml }}"
+        _traefik_additional_config: "{{ ENV.TRAEFIK.ADDITIONAL_CONFIG }}"
       when: ENV.TRAEFIK.ADDITIONAL_CONFIG is mapping
 
     - name: "Traefik | Add default config to Consul"
@@ -68,7 +68,7 @@
   register: traefik_compose_start_output
 
 - name: "Traefik | Wait for Traefik ('{{ traefik.url.api }}') being up"
-  when: _traefik_wait_for_up | default(false)
+  when: _traefik_wait_for_up | default(false) | bool
   ansible.builtin.uri:
     url: "{{ traefik.url.api }}/"
     status_code: 200

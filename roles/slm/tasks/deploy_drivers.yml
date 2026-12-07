@@ -6,7 +6,7 @@
         (
           ENV.RESOURCE_MANAGEMENT.DRIVERS.COMPOSE_DEFINITION
           if (ENV.RESOURCE_MANAGEMENT.DRIVERS.COMPOSE_DEFINITION is mapping)
-          else ((ENV.RESOURCE_MANAGEMENT.DRIVERS.COMPOSE_DEFINITION | default('{}')) | from_yaml)
+          else ((ENV.RESOURCE_MANAGEMENT.DRIVERS.COMPOSE_DEFINITION | default('{}', true)) | from_yaml)
         ) | default({}, true)
       }}
 

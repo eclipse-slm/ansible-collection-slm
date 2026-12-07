@@ -5,7 +5,7 @@
         (
           additional_service_definition.value.COMPOSE_DEFINITION
           if (additional_service_definition.value.COMPOSE_DEFINITION is mapping)
-          else ((additional_service_definition.value.COMPOSE_DEFINITION | default('{}')) | from_yaml)
+          else ((additional_service_definition.value.COMPOSE_DEFINITION | default('{}', true)) | from_yaml)
         ) | default({}, true)
       }}
 

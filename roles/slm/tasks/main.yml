@@ -177,11 +177,11 @@
 
 - name: "SLM | Start SLM components | Ansible Service"
   ansible.builtin.include_tasks: "deploy_ansible_service.yml"
-  when: ENV.ANSIBLE_SERVICE.ENABLED | default(true)
+  when: ENV.ANSIBLE_SERVICE.ENABLED | default(true) | bool
 
 - name: "SLM | Start SLM components | Drivers (optional)"
   ansible.builtin.include_tasks: "deploy_drivers.yml"
-  when: ENV.RESOURCE_MANAGEMENT.DRIVERS.ENABLED | default(false)
+  when: ENV.RESOURCE_MANAGEMENT.DRIVERS.ENABLED | default(false) | bool
 
 - name: "SLM | Start SLM components | Additional services (optional)"
   ansible.builtin.include_tasks: "deploy_additional_services.yml"

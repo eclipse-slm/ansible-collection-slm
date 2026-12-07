@@ -96,7 +96,7 @@
       register: minio_compose_start_output
 
     - name: "SLM | MINIO | Wait for Minio ('{{ minio.url.console.internal }}') being up"
-      when: _minio_wait_for_up | default(false)
+      when: _minio_wait_for_up | default(false) | bool
       ansible.builtin.uri:
         url: "{{ minio.url.console.internal }}"
         status_code: 200

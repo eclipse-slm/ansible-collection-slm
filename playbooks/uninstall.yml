@@ -92,7 +92,7 @@
       delay: 1
       loop: "{{ async_loop.results }}"
       register: async_loop_jobs
-      until: async_loop_jobs.finished
+      until: async_loop_jobs is finished
 
     - name: Remove volumes
       community.docker.docker_volume:

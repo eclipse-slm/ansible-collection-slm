@@ -82,7 +82,8 @@
     _service_name: auth
     _service_port: "8080"
     _service_address: "keycloak"
-    _http: "{{ keycloak.url.internal }}/health"
+    # Health is only served on the management port 9000, below the relative path (Keycloak 25+)
+    _http: "http://{{ ENV.KEYCLOAK.HOST.INTERNAL }}:9000{{ keycloak_config.http.relative_path }}/health"
     _additional_tags:
       - "keycloak"
       - "exposed"

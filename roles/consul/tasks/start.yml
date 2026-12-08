@@ -31,7 +31,7 @@
       ansible.builtin.set_fact:
         ENV: "{{ ENV | combine({
                 'CONSUL': {
-                  'MASTER_TOKEN': lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'ascii_uppercase', 'digits'], length=24)
+                  'MASTER_TOKEN': lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'ascii_uppercase', 'digits'], length=32) | to_uuid
                 }
               }, recursive=true) }}"
 
@@ -40,7 +40,7 @@
         consul_local_config: "{{ consul_local_config | default({}) | combine(
         { 'acl': {
             'tokens': {
-              'master': ENV.CONSUL.MASTER_TOKEN
+              'initial_management': ENV.CONSUL.MASTER_TOKEN
             }
           }
         }

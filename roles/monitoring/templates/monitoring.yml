@@ -31,8 +31,13 @@ services:
       - "{{ ENV.SLM_HOSTNAME }}:host-gateway"
     ports:
       - "{{ ENV.MONITORING.PROMETHEUS.PORT.EXTERNAL }}:{{ ENV.MONITORING.PROMETHEUS.PORT.INTERNAL }}"
+    volumes:
+      - prometheus_data:/prometheus
     healthcheck:
       test:  wget --quiet --tries=1 --spider http://localhost:9090/-/healthy || exit
       interval: 60s
       retries: 5
       timeout: 10s
+
+volumes:
+  prometheus_data:

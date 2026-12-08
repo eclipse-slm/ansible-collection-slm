@@ -13,9 +13,6 @@ consul_local_config:
       "retry_interval": "30s",
       "retry_max": 0,
       "encrypt": "PDfibAdpofFo2mpIvwwQEtuo5+Z7RmMR9CLGvBWSjK0=",
-      "verify_incoming": false,
-      "verify_outgoing": false,
-      "verify_server_hostname": false,
       "ui_config": {
         "enabled": true
       },
@@ -26,7 +23,7 @@ consul_local_config:
         "enable_token_persistence": true,
         "enable_token_replication": true,
         "tokens": {
-          "master": "dummy_token"
+          "initial_management": "dummy_token"
         }
       }
     }

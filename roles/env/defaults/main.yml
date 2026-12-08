@@ -297,7 +297,7 @@ ENV:
     PATH:
       INTERNAL: ""
       EXTERNAL: ""
-    ESM_VERSION: 0.6.1
+    ESM_VERSION: 0.11.2
     MASTER_TOKEN: ''
 
   KEYCLOAK:

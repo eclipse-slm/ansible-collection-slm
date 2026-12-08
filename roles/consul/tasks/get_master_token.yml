@@ -13,7 +13,7 @@
 - name: "SLM | CONSUL | Set master token of existing instance"
   when: consul_container.exists
   ansible.builtin.set_fact:
-    consul_master_token: "{{ consul_container.container.Config.Env | regex_search('\\\"master\\\": \\\"(.*)\\\"', '\\1') | first }}"
+    consul_master_token: "{{ consul_container.container.Config.Env | regex_search('\\\"(?:initial_management|master)\\\": \\\"([^\\\"]*)\\\"', '\\1') | first }}"
   no_log: true
 
 ### Outputs

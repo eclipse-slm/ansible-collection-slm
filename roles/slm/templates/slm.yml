@@ -56,6 +56,9 @@ services:
       AAS_SERVER_MQTT_ENABLED: "true"
       AAS_SERVER_MQTT_URL: "tcp://{{ ENV.AAS.AAS_BROKER.HOST.INTERNAL }}:{{ ENV.AAS.AAS_BROKER.PORT.INTERNAL }}"
       AAS_SERVER_MQTT_USERNAME: resource-management
+      # also set here: images with their own application.yml (SLM-E) lack the defaults of core
+      AAS_SERVER_MQTT_CLIENTID: resource-management
+      AAS_SERVER_MQTT_REPOSITORYNAME: resource-management
       AAS_SERVER_MQTT_PASSWORD: "{{ ENV.AAS.AAS_BROKER.USERS.RESOURCE_MANAGEMENT.PASSWORD }}"
 {% for key, value in (ENV.RESOURCE_MANAGEMENT.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"

@@ -19,6 +19,11 @@ services:
       SLM_MONITORING_KEYCLOAK_TOKENURL: "{{ keycloak.url.internal }}/realms/{{ ENV.KEYCLOAK.REALM }}/protocol/openid-connect/token"
       SLM_MONITORING_KEYCLOAK_CLIENTID: "{{ ENV.MONITORING.PROMETHEUS_AAS.KEYCLOAK_CLIENT_ID }}"
       SLM_MONITORING_KEYCLOAK_CLIENTSECRET: "{{ prometheus_aas_client_secret }}"
+      # AAS API: callers need a token, the Resource Management decides which PlatformResources they may read
+      SLM_ACCESSCHECK_RESOURCEMANAGEMENTURL: "{{ resource_management.url.internal }}"
+      SLM_ACCESSCHECK_JWKSETURI: "{{ keycloak.url.internal }}/realms/{{ ENV.KEYCLOAK.REALM }}/protocol/openid-connect/certs"
+      # issuer in every token: the external URL (KC_HOSTNAME of the keycloak role)
+      SLM_ACCESSCHECK_ISSUER: "{{ (keycloak.url.external_without_port if ((ENV.KEYCLOAK.PORT.EXTERNAL | string) == '443') else keycloak.url.external) }}/realms/{{ ENV.KEYCLOAK.REALM }}"
       SLM_AAS_EVENTS_ENABLED: "true"
       SLM_AAS_EVENTS_URL: "tcp://{{ ENV.AAS.AAS_BROKER.HOST.INTERNAL }}:{{ ENV.AAS.AAS_BROKER.PORT.INTERNAL }}"
       SLM_AAS_EVENTS_USERNAME: prometheus-aas

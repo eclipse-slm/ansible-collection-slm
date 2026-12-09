@@ -3,11 +3,11 @@
 # - eclipse_slm_monitoring_download_images_async (default: true)
 # - eclipse_slm_monitoring_download_images_async_timeout (default: 3600)
 
-# The compose template references the Consul token which is not needed to pull
-# images; fill it with a placeholder if it is not defined yet.
+# The compose template references the Consul token and the Keycloak client secret of prometheus-aas, which are not
+# needed to pull images (and do not exist yet); fill them with placeholders if they are not defined yet.
 - name: SLM | MONITORING | Generate Monitoring compose file
   ansible.builtin.set_fact:
-    monitoring_compose: "{{ lookup('template', 'monitoring.yml', template_vars={'_consul_token': _consul_token | default('')}) }}"
+    monitoring_compose: "{{ lookup('template', 'monitoring.yml', template_vars={'_consul_token': _consul_token | default(''), 'prometheus_aas_client_secret': prometheus_aas_client_secret | default('')}) }}"
 
 - name: SLM | MONITORING | Download docker images asynchronously
   when: eclipse_slm_monitoring_download_images_async | default(true) | bool

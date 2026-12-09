@@ -161,6 +161,9 @@ ENV:
       PORT:
         INTERNAL: 9080
         EXTERNAL: 9080
+        # actuator incl. /actuator/prometheus-targets (HTTP SD of Prometheus): never published
+        MANAGEMENT: 9081
+      KEYCLOAK_CLIENT_ID: prometheus-aas
       PATH:
         INTERNAL: "/monitoring/aas"
         EXTERNAL: "/monitoring/aas"
@@ -389,7 +392,20 @@ ENV:
         EXTERNAL: "{{ SLM_HOSTNAME }}"
       PORT:
         INTERNAL: 1884
-        EXTERNAL: 1884
+        # -1: not published (the broker has no TLS)
+        EXTERNAL: -1
+      # Users of the broker (name: lower case, '_' -> '-'); empty passwords are generated (and kept in Consul)
+      USERS:
+        AAS_ENVIRONMENT:
+          PASSWORD: ''
+        RESOURCE_MANAGEMENT:
+          PASSWORD: ''
+        NOTIFICATION_SERVICE:
+          PASSWORD: ''
+        PROMETHEUS_AAS:
+          PASSWORD: ''
+        HEALTHCHECK:
+          PASSWORD: ''
     AAS_DISCOVERY:
       SCHEME:
         INTERNAL: http

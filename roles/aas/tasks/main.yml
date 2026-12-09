@@ -10,6 +10,9 @@
   ansible.builtin.set_fact:
     INSTALL_DIRECTORY: "{{ lookup('env', 'INSTALL_DIRECTORY') }}"
 
+- name: SLM | AAS | Passwords of the broker users
+  ansible.builtin.include_tasks: broker_users.yml
+
 - name: SLM | AAS | Generate AAS compose file
   ansible.builtin.set_fact:
     aas_compose: "{{ lookup('template', 'aas.yml') }}"

@@ -1,0 +1,47 @@
+---
+# Passwords of the users of the AAS broker (mosquitto with password file and ACL, see slm-stack/aas-broker).
+# Empty passwords in ENV.AAS.AAS_BROKER.USERS are generated once and kept in Consul (config/aas-broker/data),
+# like the MinIO admin password, so that a second run of the installer keeps them.
+- name: "SLM | AAS | Broker users | Read stored passwords from Consul"
+  community.general.consul_kv:
+    scheme: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
+    host: "{{ ENV.CONSUL.HOST.INTERNAL }}"
+    port: "{{ ENV.CONSUL.PORT.INTERNAL }}"
+    token: "{{ _consul_token }}"
+    key: "config/aas-broker/data"
+  register: aas_broker_config_consul
+  no_log: true
+
+- name: "SLM | AAS | Broker users | Determine passwords"
+  ansible.builtin.set_fact:
+    _aas_broker_stored: "{{ (aas_broker_config_consul.data.Value | from_yaml).users | default({}) if (aas_broker_config_consul.data.Value is defined) else {} }}"
+  no_log: true
+
+- name: "SLM | AAS | Broker users | Set passwords"
+  ansible.builtin.set_fact:
+    ENV: "{{ ENV | combine({'AAS': {'AAS_BROKER': {'USERS': {item.key: {'PASSWORD':
+            item.value.PASSWORD if (item.value.PASSWORD | default('') | length > 0)
+            else (_aas_broker_stored[item.key] | default(lookup('ansible.builtin.password', '/dev/null', chars=['ascii_letters', 'digits'], length=32)))
+          }}}}}, recursive=true) }}"
+  loop: "{{ ENV.AAS.AAS_BROKER.USERS | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true
+
+- name: "SLM | AAS | Broker users | Collect passwords"
+  ansible.builtin.set_fact:
+    _aas_broker_users: "{{ _aas_broker_users | default({}) | combine({item.key: item.value.PASSWORD}) }}"
+  loop: "{{ ENV.AAS.AAS_BROKER.USERS | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  no_log: true
+
+- name: "SLM | AAS | Broker users | Store passwords in Consul"
+  community.general.consul_kv:
+    scheme: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
+    host: "{{ ENV.CONSUL.HOST.INTERNAL }}"
+    port: "{{ ENV.CONSUL.PORT.INTERNAL }}"
+    token: "{{ _consul_token }}"
+    key: "config/aas-broker/data"
+    value: "{{ {'users': _aas_broker_users} | to_yaml }}"
+  no_log: true

@@ -12,7 +12,11 @@ services:
     depends_on:
       - keycloak-database
     environment:
-      KC_HOSTNAME: "{{ ENV.KEYCLOAK.HOST.EXTERNAL }}"
+      # Fixed frontend URL: the issuer of every token is the external URL, also for tokens requested over the
+      # internal URL (backchannel dynamic), so services can talk to Keycloak inside the Docker network.
+      # Without the default port, as the issuer was before (derived from the requests through Traefik).
+      KC_HOSTNAME: "{{ keycloak.url.external_without_port if ((ENV.KEYCLOAK.PORT.EXTERNAL | string) == '443') else keycloak.url.external }}"
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
       KC_DB_HOST: "{{ keycloak_config.database.host }}"
       KC_DB_URL_HOST: "{{ keycloak_config.database.url_host }}"
       KC_DB_SCHEMA: "{{ keycloak_config.database.schema }}"
@@ -21,10 +25,6 @@ services:
       KEYCLOAK_ADMIN: "{{ keycloak_config.users.admin.username }}"
       KEYCLOAK_ADMIN_PASSWORD: "{{ keycloak_config.users.admin.password }}"
       KC_HTTP_RELATIVE_PATH: "{{ keycloak_config.http.relative_path }}"
-      KC_PROXY: edge
-      KC_PROXY_ADDRESS_FORWARDING: "true"
-      KC_HOSTNAME_STRICT: "false"
-      KC_HOSTNAME_STRICT_HTTPS: "false"
       KC_HTTP_ENABLED: "true"
       KC_PROXY_HEADERS: "xforwarded"
     networks:

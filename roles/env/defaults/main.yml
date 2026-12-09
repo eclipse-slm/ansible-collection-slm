@@ -358,9 +358,9 @@ ENV:
       TTL: '43800h'  # 5 years
 
   AAS:
-    BASYX_VERSION: 2.0.0-milestone-07
+    BASYX_VERSION: 2.0.0-milestone-17
     AAS_GUI:
-      VERSION: v2-260505
+      VERSION: v2-261113
       SCHEME:
         INTERNAL: http
         EXTERNAL: https

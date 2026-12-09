@@ -8,8 +8,23 @@ services:
           - "{{ ENV.MONITORING.PROMETHEUS_AAS.HOST.INTERNAL }}"
     ports:
       - "{{ ENV.MONITORING.PROMETHEUS_AAS.PORT.EXTERNAL }}:{{ ENV.MONITORING.PROMETHEUS_AAS.PORT.INTERNAL }}"
+    extra_hosts:
+      - "{{ ENV.SLM_HOSTNAME }}:host-gateway"
     environment:
       DEPLOYMENT_URL: "{{ monitoring_service.url.proxy }}"
+      MANAGEMENT_SERVER_PORT: "{{ ENV.MONITORING.PROMETHEUS_AAS.PORT.MANAGEMENT }}"
+      SLM_MONITORING_DISCOVERY_SUBMODELREGISTRYURL: "{{ aas.submodel_registry.url.internal }}"
+      SLM_MONITORING_DISCOVERY_AASREPOSITORYURL: "{{ aas.aas_repository.url.internal }}"
+      # The Resource Management writes its proxy URL into the descriptors; read it internally, with the token
+      SLM_MONITORING_DISCOVERY_TRUSTEDENDPOINTS: "{{ resource_management.url.proxy }}={{ resource_management.url.internal }}"
+      SLM_MONITORING_KEYCLOAK_TOKENURL: "{{ keycloak.url.external }}/realms/{{ ENV.KEYCLOAK.REALM }}/protocol/openid-connect/token"
+      SLM_MONITORING_KEYCLOAK_CLIENTID: "{{ ENV.MONITORING.PROMETHEUS_AAS.KEYCLOAK_CLIENT_ID }}"
+      SLM_MONITORING_KEYCLOAK_CLIENTSECRET: "{{ prometheus_aas_client_secret }}"
+      SLM_MONITORING_KEYCLOAK_INSECURE: "true"
+      SLM_AAS_EVENTS_ENABLED: "true"
+      SLM_AAS_EVENTS_URL: "tcp://{{ ENV.AAS.AAS_BROKER.HOST.INTERNAL }}:{{ ENV.AAS.AAS_BROKER.PORT.INTERNAL }}"
+      SLM_AAS_EVENTS_USERNAME: prometheus-aas
+      SLM_AAS_EVENTS_PASSWORD: "{{ ENV.AAS.AAS_BROKER.USERS.PROMETHEUS_AAS.PASSWORD }}"
       CONSUL_SCHEME: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
       CONSUL_HOST: "{{ ENV.CONSUL.HOST.INTERNAL  }}"
       CONSUL_PORT: "{{ ENV.CONSUL.PORT.INTERNAL  }}"
@@ -21,8 +36,7 @@ services:
     image: "{{ ENV.MONITORING.PROMETHEUS.IMAGE }}"
     restart: unless-stopped
     environment:
-      CONSUL_URL: "{{ consul.url.internal }}"
-      CONSUL_TOKEN: "{{ _consul_token }}"
+      TARGETS_URL: "http://{{ ENV.MONITORING.PROMETHEUS_AAS.HOST.INTERNAL }}:{{ ENV.MONITORING.PROMETHEUS_AAS.PORT.MANAGEMENT }}/actuator/prometheus-targets"
     networks:
       default:
         aliases:

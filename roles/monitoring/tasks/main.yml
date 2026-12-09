@@ -1,4 +1,48 @@
 ---
+- name: "SLM | MONITORING | Keycloak client of prometheus-aas"
+  block:
+    - name: "SLM | MONITORING | Get Keycloak admin token"
+      ansible.builtin.include_role:
+        name: eclipse-slm.keycloak_client
+        tasks_from: authentication/get_admin_access_token.yml
+
+    - name: "SLM | MONITORING | Create Keycloak client for prometheus-aas (client credentials)"
+      ansible.builtin.include_role:
+        name: eclipse-slm.keycloak_client
+        tasks_from: clients/create_client.yml
+      vars:
+        _keycloak_client:
+          client_id: "{{ ENV.MONITORING.PROMETHEUS_AAS.KEYCLOAK_CLIENT_ID }}"
+          public_client: false
+          service_accounts_enabled: true
+        _keycloak_client_store_config_consul: false
+        _keycloak_access_token: "{{ keycloak_access_token }}"
+        _keycloak_realm_name: "{{ ENV.KEYCLOAK.REALM }}"
+
+    - name: "SLM | MONITORING | Allow prometheus-aas to read the AID of every resource"
+      ansible.builtin.include_role:
+        name: eclipse-slm.keycloak_client
+        tasks_from: roles/assign_realm_role_to_user.yml
+      vars:
+        _username: "service-account-{{ ENV.MONITORING.PROMETHEUS_AAS.KEYCLOAK_CLIENT_ID }}"
+        _realm_role_name: slm-resource-reader
+        _keycloak_access_token: "{{ keycloak_access_token }}"
+        _keycloak_realm_name: "{{ ENV.KEYCLOAK.REALM }}"
+
+    - name: "SLM | MONITORING | Get secret of the Keycloak client of prometheus-aas"
+      ansible.builtin.include_role:
+        name: eclipse-slm.keycloak_client
+        tasks_from: clients/get_client_secret.yml
+      vars:
+        _client_id: "{{ ENV.MONITORING.PROMETHEUS_AAS.KEYCLOAK_CLIENT_ID }}"
+        _keycloak_access_token: "{{ keycloak_access_token }}"
+        _keycloak_realm_name: "{{ ENV.KEYCLOAK.REALM }}"
+
+    - name: "SLM | MONITORING | Remember the secret"
+      ansible.builtin.set_fact:
+        prometheus_aas_client_secret: "{{ client_secret }}"
+      no_log: true
+
 - name: "SLM | MONITORING | Generate docker-compose file"
   ansible.builtin.set_fact:
     monitoring_compose: "{{ lookup('template', 'monitoring.yml') }}"

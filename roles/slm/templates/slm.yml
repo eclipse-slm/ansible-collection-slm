@@ -52,7 +52,11 @@ services:
       AAS_SUBMODELREGISTRY_URL: "{{ aas.submodel_registry.url.internal }}"
       AAS_SUBMODELREPOSITORY_URL: "{{ aas.submodel_repository.url.internal }}"
       AAS_CONCEPTDESCRIPTIONSREPOSITORY_URL: "{{ aas.concept_description_repository.url.internal }}"
-      MONITORING_SERVICE_URL: "{{ monitoring_service.url.proxy }}"
+      # Change events of the AID submodels the Resource Management serves
+      AAS_SERVER_MQTT_ENABLED: "true"
+      AAS_SERVER_MQTT_URL: "tcp://{{ ENV.AAS.AAS_BROKER.HOST.INTERNAL }}:{{ ENV.AAS.AAS_BROKER.PORT.INTERNAL }}"
+      AAS_SERVER_MQTT_USERNAME: resource-management
+      AAS_SERVER_MQTT_PASSWORD: "{{ ENV.AAS.AAS_BROKER.USERS.RESOURCE_MANAGEMENT.PASSWORD }}"
 {% for key, value in (ENV.RESOURCE_MANAGEMENT.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"
 {% endfor %}
@@ -234,6 +238,8 @@ services:
       CONSUL_SERVICE_ADDRESS: "{{ ENV.NOTIFICATION_SERVICE.HOST.INTERNAL }}"
       CONSUL_SERVICE_PORT: "{{ ENV.NOTIFICATION_SERVICE.PORT.INTERNAL }}"
       KEYCLOAK_AUTHSERVERURL: "{{ keycloak.url.external }}"
+      AAS_BROKER_USERNAME: notification-service
+      AAS_BROKER_PASSWORD: "{{ ENV.AAS.AAS_BROKER.USERS.NOTIFICATION_SERVICE.PASSWORD }}"
 {% for key, value in (ENV.NOTIFICATION_SERVICE.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"
 {% endfor %}

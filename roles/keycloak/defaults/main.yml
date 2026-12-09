@@ -37,6 +37,9 @@ keycloak_realm_roles:
     isDefault: true
   - name: slm-admin
     isDefault: false
+  # Service accounts that read the AAS of every resource (the Asset Interfaces Description), e.g. prometheus-aas
+  - name: slm-resource-reader
+    isDefault: false
 
 keycloak_default_user:
   username: fabos

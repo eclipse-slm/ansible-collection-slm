@@ -96,6 +96,10 @@ keycloak_audience_mappers:
   - client_id: service_management
     name: ansible-service
     included_client_audience: ansible-service
+  # aas-gui logs in with client 'ui' and calls the BaSyx APIs through Traefik (aas-oauth2-proxy requires audience 'basyx')
+  - client_id: ui
+    name: basyx
+    included_client_audience: basyx
 
 vault_config:
   jwt_auth_method_name: "jwt"

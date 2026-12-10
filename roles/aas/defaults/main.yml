@@ -1,0 +1,12 @@
+---
+# Resource server of the BaSyx APIs: only its client id is used, as audience that aas-oauth2-proxy requires in the
+# access tokens (no login, no service account). Clients that call the BaSyx APIs from outside get an audience mapper
+# for it: 'ui' (aas-gui, see keycloak_audience_mappers of the slm role) and the per-resource clients
+# 'slm-resource-<id>' created by Resource Management (resource-self-description-service).
+aas_keycloak_client:
+  client_id: basyx
+  public_client: false
+  service_accounts_enabled: false
+  assign_client_role_to_service_account: false
+  protocol_mappers: {}
+  create_backend_service_group: false

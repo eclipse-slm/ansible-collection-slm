@@ -407,6 +407,9 @@ ENV:
           PASSWORD: ''
         HEALTHCHECK:
           PASSWORD: ''
+    # Token check of the BaSyx APIs behind Traefik (see roles/aas)
+    OAUTH2_PROXY:
+      VERSION: v7.15.5
     AAS_DISCOVERY:
       SCHEME:
         INTERNAL: http

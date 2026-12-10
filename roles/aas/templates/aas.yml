@@ -148,6 +148,35 @@ services:
         aliases:
           - "{{ ENV.AAS.AAS_GUI.HOST.INTERNAL }}"
 
+  # Token check of the BaSyx APIs for Traefik (forwardauth middleware 'basyx-auth'): accepts only requests with a
+  # valid access token of the realm with audience 'basyx' (no login flow, no cookies)
+  aas-oauth2-proxy:
+    image: "quay.io/oauth2-proxy/oauth2-proxy:{{ ENV.AAS.OAUTH2_PROXY.VERSION }}"
+    restart: unless-stopped
+    command: --ssl-insecure-skip-verify
+    extra_hosts:
+      - "{{ ENV.SLM_HOSTNAME }}:host-gateway"
+    networks:
+      default:
+        aliases:
+          - aas-oauth2-proxy
+    environment:
+      OAUTH2_PROXY_PROVIDER: keycloak-oidc
+      OAUTH2_PROXY_OIDC_ISSUER_URL: "{{ keycloak.url.external_without_port }}/realms/{{ ENV.KEYCLOAK.REALM }}"
+      OAUTH2_PROXY_CLIENT_ID: "{{ aas_keycloak_client.client_id }}"
+      # Only used by the login flow, which is not used here
+      OAUTH2_PROXY_CLIENT_SECRET: unused
+      OAUTH2_PROXY_COOKIE_SECRET: "{{ lookup('ansible.builtin.password', '/dev/null', chars=['ascii_letters', 'digits'], length=32) }}"
+      OAUTH2_PROXY_SKIP_JWT_BEARER_TOKENS: "true"
+      # Service accounts have no e-mail address
+      OAUTH2_PROXY_OIDC_EMAIL_CLAIM: sub
+      OAUTH2_PROXY_EMAIL_DOMAINS: "*"
+      OAUTH2_PROXY_INSECURE_OIDC_ALLOW_UNVERIFIED_EMAIL: "true"
+      OAUTH2_PROXY_SET_XAUTHREQUEST: "true"
+      OAUTH2_PROXY_REVERSE_PROXY: "true"
+      OAUTH2_PROXY_UPSTREAMS: static://202
+      OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
+
   aas-database:
     image: mongo:8.2.12
     restart: unless-stopped

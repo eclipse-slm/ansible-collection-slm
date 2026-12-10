@@ -28,21 +28,6 @@ consul_local_config:
       }
     }
 
-consul_keyloak_auth_method:
-  Name: keycloak
-  Type: jwt
-  Description: FabOS Keycloak Instance
-  Config:
-    OIDCDiscoveryURL: "{{ keycloak.url.external_without_port }}/realms/{{ ENV.KEYCLOAK.REALM }}"
-    ClaimMappings:
-      given_name: first_name
-      family_name: last_name
-      client_id: client_id
-    ListClaimMappings:
-      groups: groups
-      aud: aud
-  MaxTokenTTL: "1m"
-
 consul_oauth2_proxy_cookie_secret: E_yfcIY_1pmTUrxG88QTbRhM5XZm1lXQXxGsSyTBJbQ=
 
 consul_keycloak_client:

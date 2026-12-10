@@ -331,8 +331,9 @@ ENV:
       PASSWORD: ''
       ROOT_PASSWORD: ''
 
+  # OpenBao (open-source fork of Vault with the same API); the keys keep the name VAULT
   VAULT:
-    IMAGE: "ghcr.io/eclipse-slm/slm-stack/vault:2.2.2"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/openbao:2.7.3"
     SCHEME:
       INTERNAL: http
       EXTERNAL: http

@@ -8,7 +8,7 @@
   ansible.builtin.set_fact:
     vault_container_id: "{{ docker_host_info_result.containers | json_query(container_query) | first }}"
   vars:
-    container_query: "[?Image.contains(@, '{{ ENV.VAULT.IMAGE | default('vault') }}')].Id"
+    container_query: "[?Image.contains(@, '{{ ENV.VAULT.IMAGE | default('openbao') }}')].Id"
 
 - name: "VAULT | Lookup container info"
   community.docker.docker_container_info:
@@ -22,7 +22,7 @@
 - name: "VAULT | Get Vault root token"
   community.docker.docker_container_exec:
     container: "{{ vault_container_name }}"
-    command: "cat /vault/config/root/root_token"
+    command: "cat {{ vault_token_file | default('/openbao/config/root/root_token') }}"
   register: vault_root_token_line
   until: "vault_root_token_line is not failed"
   retries: 10

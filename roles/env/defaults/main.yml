@@ -416,7 +416,8 @@ ENV:
         EXTERNAL: "{{ SLM_HOSTNAME }}"
       PORT:
         INTERNAL: 8084
-        EXTERNAL: 8084
+        # -1: not published (no auth on the BaSyx APIs; reachable read-only via Traefik)
+        EXTERNAL: -1
       PATH:
         INTERNAL: "/aas/discovery"
         EXTERNAL: "/aas/discovery"
@@ -429,7 +430,8 @@ ENV:
         EXTERNAL: "{{ SLM_HOSTNAME }}"
       PORT:
         INTERNAL: 8082
-        EXTERNAL: 8082
+        # -1: not published (no auth on the BaSyx APIs; reachable read-only via Traefik)
+        EXTERNAL: -1
       PATH:
         INTERNAL: "/aas/shell-registry"
         EXTERNAL: "/aas/shell-registry"
@@ -442,7 +444,8 @@ ENV:
         EXTERNAL: "{{ SLM_HOSTNAME }}"
       PORT:
         INTERNAL: 8081
-        EXTERNAL: 8081
+        # -1: not published (no auth on the BaSyx APIs; reachable read-only via Traefik)
+        EXTERNAL: -1
       PATH:
         INTERNAL: "/aas/environment"
         EXTERNAL: "/aas/environment"
@@ -455,7 +458,8 @@ ENV:
         EXTERNAL: "{{ SLM_HOSTNAME }}"
       PORT:
         INTERNAL: 8083
-        EXTERNAL: 8083
+        # -1: not published (no auth on the BaSyx APIs; reachable read-only via Traefik)
+        EXTERNAL: -1
       PATH:
         INTERNAL: "/aas/submodel-registry"
         EXTERNAL: "/aas/submodel-registry"
@@ -468,7 +472,8 @@ ENV:
         EXTERNAL: "{{ SLM_HOSTNAME }}"
       PORT:
         INTERNAL: 8081
-        EXTERNAL: 8081
+        # -1: not published (no auth on the BaSyx APIs; reachable read-only via Traefik)
+        EXTERNAL: -1
       PATH:
         INTERNAL: "/aas/environment"
         EXTERNAL: "/aas/environment"
@@ -481,7 +486,8 @@ ENV:
         EXTERNAL: "{{ SLM_HOSTNAME }}"
       PORT:
         INTERNAL: 8081
-        EXTERNAL: 8081
+        # -1: not published (no auth on the BaSyx APIs; reachable read-only via Traefik)
+        EXTERNAL: -1
       PATH:
         INTERNAL: "/aas/environment"
         EXTERNAL: "/aas/environment"

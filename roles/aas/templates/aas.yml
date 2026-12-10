@@ -2,8 +2,11 @@ services:
   aas-discovery:
     image: "eclipsebasyx/aas-discovery:{{ ENV.AAS.BASYX_VERSION }}"
     restart: unless-stopped
+{% if (ENV.AAS.AAS_DISCOVERY.PORT.EXTERNAL | int) > 0 %}
+    # No auth on the BaSyx APIs: published only on request
     ports:
       - "{{ ENV.AAS.AAS_DISCOVERY.PORT.EXTERNAL }}:{{ ENV.AAS.AAS_DISCOVERY.PORT.INTERNAL }}"
+{% endif %}
     networks:
       default:
         aliases:
@@ -34,8 +37,11 @@ services:
   aas-registry:
     image: "eclipsebasyx/aas-registry-log-mongodb:{{ ENV.AAS.BASYX_VERSION }}"
     restart: unless-stopped
+{% if (ENV.AAS.AAS_REGISTRY.PORT.EXTERNAL | int) > 0 %}
+    # No auth on the BaSyx APIs: published only on request
     ports:
       - "{{ ENV.AAS.AAS_REGISTRY.PORT.EXTERNAL }}:{{ ENV.AAS.AAS_REGISTRY.PORT.INTERNAL }}"
+{% endif %}
     networks:
       default:
         aliases:
@@ -59,8 +65,11 @@ services:
   submodel-registry:
     image: "eclipsebasyx/submodel-registry-log-mongodb:{{ ENV.AAS.BASYX_VERSION }}"
     restart: unless-stopped
+{% if (ENV.AAS.SUBMODEL_REGISTRY.PORT.EXTERNAL | int) > 0 %}
+    # No auth on the BaSyx APIs: published only on request
     ports:
-      - "{{ ENV.AAS.SUBMODEL_REGISTRY.PORT.EXTERNAL }}:{{ ENV.AAS.SUBMODEL_REGISTRY.PORT.EXTERNAL }}"
+      - "{{ ENV.AAS.SUBMODEL_REGISTRY.PORT.EXTERNAL }}:{{ ENV.AAS.SUBMODEL_REGISTRY.PORT.INTERNAL }}"
+{% endif %}
     networks:
       default:
         aliases:
@@ -108,8 +117,11 @@ services:
       BASYX_EXTERNALURL: "{{ aas.aas_repository.url.proxy }}"
       MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "health,info"
       MANAGEMENT_INFO_GIT_ENABLED: "false"
+{% if (ENV.AAS.AAS_REPOSITORY.PORT.EXTERNAL | int) > 0 %}
+    # No auth on the BaSyx APIs: published only on request
     ports:
       - "{{ ENV.AAS.AAS_REPOSITORY.PORT.EXTERNAL }}:{{ ENV.AAS.AAS_REPOSITORY.PORT.INTERNAL }}"
+{% endif %}
     networks:
       default:
         aliases:

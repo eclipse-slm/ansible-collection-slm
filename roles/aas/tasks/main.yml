@@ -43,6 +43,8 @@
     dest: "{{ _store_compose_dir | regex_replace('/+$', '') }}/aas.yml"
   when: (_store_compose_dir is defined) and (_store_compose_dir|length > 0)
 
+# The BaSyx APIs have no authentication yet: from outside (Traefik) they are read-only. SLM services
+# write via the internal URLs; other methods fall through to the catch-all UI router.
 - name: SLM | AAS | Register AAS components at Consul (discovery server)
   ansible.builtin.include_role:
     name: eclipse-slm.consul_client
@@ -62,7 +64,7 @@
       additional_tags:
         - "aas"
         - "exposed"
-        - "traefik.http.routers.aas-discovery.rule=PathPrefix(`{{ ENV.AAS.AAS_DISCOVERY.PATH.EXTERNAL }}`)"
+        - "traefik.http.routers.aas-discovery.rule=PathPrefix(`{{ ENV.AAS.AAS_DISCOVERY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`) || Method(`OPTIONS`))"
       meta:
         path: "{{ ENV.AAS.AAS_DISCOVERY.PATH.INTERNAL }}"
     - name: aas-registry
@@ -72,7 +74,7 @@
       additional_tags:
         - "aas"
         - "exposed"
-        - "traefik.http.routers.aas-registry.rule=PathPrefix(`{{ ENV.AAS.AAS_REGISTRY.PATH.EXTERNAL }}`)"
+        - "traefik.http.routers.aas-registry.rule=PathPrefix(`{{ ENV.AAS.AAS_REGISTRY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`) || Method(`OPTIONS`))"
       meta:
         path: "{{ ENV.AAS.AAS_REGISTRY.PATH.INTERNAL }}"
     - name: aas-repository
@@ -82,7 +84,7 @@
       additional_tags:
         - "aas"
         - "exposed"
-        - "traefik.http.routers.aas-repository.rule=PathPrefix(`{{ ENV.AAS.AAS_REPOSITORY.PATH.EXTERNAL }}`)"
+        - "traefik.http.routers.aas-repository.rule=PathPrefix(`{{ ENV.AAS.AAS_REPOSITORY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`) || Method(`OPTIONS`))"
       meta:
         path: "{{ ENV.AAS.AAS_REPOSITORY.PATH.INTERNAL }}"
     - name: submodel-registry
@@ -92,7 +94,7 @@
       additional_tags:
         - "aas"
         - "exposed"
-        - "traefik.http.routers.submodel-registry.rule=PathPrefix(`{{ ENV.AAS.SUBMODEL_REGISTRY.PATH.EXTERNAL }}`)"
+        - "traefik.http.routers.submodel-registry.rule=PathPrefix(`{{ ENV.AAS.SUBMODEL_REGISTRY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`) || Method(`OPTIONS`))"
       meta:
         path: "{{ ENV.AAS.SUBMODEL_REGISTRY.PATH.INTERNAL }}"
     - name: submodel-repository
@@ -102,7 +104,7 @@
       additional_tags:
         - "aas"
         - "exposed"
-        - "traefik.http.routers.submodel-repository.rule=PathPrefix(`{{ ENV.AAS.SUBMODEL_REPOSITORY.PATH.EXTERNAL }}`)"
+        - "traefik.http.routers.submodel-repository.rule=PathPrefix(`{{ ENV.AAS.SUBMODEL_REPOSITORY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`) || Method(`OPTIONS`))"
       meta:
         path: "{{ ENV.AAS.SUBMODEL_REPOSITORY.PATH.INTERNAL }}"
     - name: concept-description-repository
@@ -112,7 +114,7 @@
       additional_tags:
         - "aas"
         - "exposed"
-        - "traefik.http.routers.concept-description-repository.rule=PathPrefix(`{{ ENV.AAS.CONCEPTDESCRIPTION_REPOSITORY.PATH.EXTERNAL }}`)"
+        - "traefik.http.routers.concept-description-repository.rule=PathPrefix(`{{ ENV.AAS.CONCEPTDESCRIPTION_REPOSITORY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`) || Method(`OPTIONS`))"
       meta:
         path: "{{ ENV.AAS.CONCEPTDESCRIPTION_REPOSITORY.PATH.INTERNAL }}"
     - name: aas-gui

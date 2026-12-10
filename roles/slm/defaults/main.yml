@@ -23,21 +23,6 @@ keycloak_clients:
       audience: true
       groups: true
     create_backend_service_group: true
-    consul_role:
-      name: "resource_management"
-      policies:
-        - name: "resource_management"
-          rules: |-
-            node_prefix "" {
-              policy = "write"
-            }
-            service_prefix "" {
-              policy = "write"
-            }
-      binding_rule:
-        name: "resource_management"
-        description: "Binding rule for resource_management role that binds resource_management Keycloak client (service account)"
-        selector: "value.client_id == \"resource_management\""
 
   - client_id: service_management
     public_client: false
@@ -47,21 +32,6 @@ keycloak_clients:
       audience: true
       groups: true
     create_backend_service_group: true
-    consul_role:
-      name: "service_management"
-      policies:
-        - name: "service_management"
-          rules: |-
-            node_prefix "" {
-              policy = "write"
-            }
-            service_prefix "" {
-              policy = "write"
-            }
-      binding_rule:
-        name: "service_management"
-        description: "Binding rule for service_management role that binds service_management Keycloak client (service account)"
-        selector: "value.client_id == \"service_management\""
 
   - client_id: notification_service
     public_client: false

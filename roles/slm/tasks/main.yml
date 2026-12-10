@@ -90,17 +90,6 @@
 - name: "SLM | Configure Keycloak"
   ansible.builtin.include_tasks: "configure_keycloak.yml"
 
-- name: "SLM | Create Consul role for Keycloak clients"
-  ansible.builtin.include_role:
-    name: eclipse-slm.consul_client
-    tasks_from: create_role
-  vars:
-    _role_name: "{{ item.consul_role.name }}"
-    _policies: "{{ item.consul_role.policies }}"
-    _binding_rule: "{{ item.consul_role.binding_rule }}"
-  when: item.consul_role is defined
-  loop: "{{ keycloak_clients }}"
-
 - name: "SLM | Configure Vault"
   ansible.builtin.include_tasks: "configure_vault.yml"
   vars:

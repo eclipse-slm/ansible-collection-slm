@@ -40,7 +40,6 @@ consul_keyloak_auth_method:
       client_id: client_id
     ListClaimMappings:
       groups: groups
-      "/realm_access/roles": resources
       aud: aud
   MaxTokenTTL: "1m"
 

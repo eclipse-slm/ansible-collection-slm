@@ -275,7 +275,7 @@ ENV:
         INTERNAL: 3306
         EXTERNAL: 3320
     INITIALIZATION_LOCAL_DIRECTORIES:
-    INITIALIZATION_GIT_REPOS: https://github.com/FabOS-AI/fabos-slm-service-registry-content.git
+    INITIALIZATION_GIT_REPOS: https://github.com/eclipse-slm/slm-service-catalog-content.git
     GIT_CHECK_INTERVAL_MINUTES: 15
 
   ADDITIONAL_SERVICES: {}

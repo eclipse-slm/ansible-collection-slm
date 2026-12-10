@@ -17,12 +17,12 @@ services:
     extra_hosts:
       - "{{ ENV.SLM_HOSTNAME }}:host-gateway"
     volumes:
-      - vault_config_root:/vault/config/root
-      - vault_data:/vault/file
+      - vault_config_root:/openbao/config/root
+      - vault_data:/openbao/file
     cap_add:
       - IPC_LOCK
     healthcheck:
-      test: export VAULT_ADDR=http://127.0.0.1:8200 && vault status
+      test: export BAO_ADDR=http://127.0.0.1:8200 && bao status
 
 volumes:
   vault_data:

@@ -118,7 +118,7 @@
       name: "{{ vault_compose_start_output.images | community.general.json_query(vault_query) | first }}"
       restart: true
     vars:
-      vault_query: "[?Repository.contains(@, 'vault')].ContainerName"
+      vault_query: "[?Repository.contains(@, '{{ ENV.VAULT.IMAGE | regex_replace(':[^:/]+$', '') }}')].ContainerName"
 
   - name: "VAULT | Wait for Vault ('{{ vault.url.internal }}') being up"
     ansible.builtin.uri:

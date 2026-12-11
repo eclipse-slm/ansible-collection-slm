@@ -2,4 +2,6 @@
   template:
     src: "result_compose.env"
     dest: "{{ _store_env_file }}"
+    # Contains the Consul master token
+    mode: "0600"
   when: (_store_env_file is defined) and (_store_env_file|length > 0)

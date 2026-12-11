@@ -150,6 +150,43 @@
         _keycloak_realm_role: "{{ item }}"
       loop: "{{ keycloak_realm_roles }}"
 
+    - name: "SLM | KEYCLOAK | Get realm (name of its default role)"
+      ansible.builtin.uri:
+        url: "{{ keycloak.url.external }}/admin/realms/{{ ENV.KEYCLOAK.REALM }}"
+        method: GET
+        validate_certs: false
+        headers:
+          authorization: "Bearer {{ keycloak_access_token }}"
+        status_code: 200
+      register: keycloak_realm_representation
+
+    - name: "SLM | KEYCLOAK | Get realm roles that become part of the default role"
+      ansible.builtin.uri:
+        url: "{{ keycloak.url.external }}/admin/realms/{{ ENV.KEYCLOAK.REALM }}/roles/{{ item.name | urlencode }}"
+        method: GET
+        validate_certs: false
+        headers:
+          authorization: "Bearer {{ keycloak_access_token }}"
+        status_code: 200
+      register: keycloak_default_composite_roles
+      loop: "{{ keycloak_realm_roles | selectattr('composite_of_default_role', 'defined')
+                | selectattr('composite_of_default_role') | list }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: "SLM | KEYCLOAK | Add realm roles to the default role (every new user and service account gets them)"
+      ansible.builtin.uri:
+        url: "{{ keycloak.url.external }}/admin/realms/{{ ENV.KEYCLOAK.REALM }}/roles-by-id/{{ keycloak_realm_representation.json.defaultRole.id }}/composites"
+        method: POST
+        validate_certs: false
+        headers:
+          authorization: "Bearer {{ keycloak_access_token }}"
+        body_format: json
+        body: "{{ keycloak_default_composite_roles.results | map(attribute='json')
+                  | map('dict2items') | map('selectattr', 'key', 'in', ['id', 'name']) | map('items2dict') | list }}"
+        status_code: 204
+      when: keycloak_default_composite_roles.results | length > 0
+
     - name: "SLM | KEYCLOAK | Create groups"
       ansible.builtin.include_role:
         name: "eclipse-slm.keycloak_client"

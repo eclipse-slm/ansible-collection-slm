@@ -53,8 +53,9 @@
   when: (_store_compose_dir is defined) and (_store_compose_dir|length > 0)
 
 # The BaSyx APIs have no authentication of their own: from outside (Traefik) every request needs a valid
-# Keycloak access token with audience 'basyx' (middleware 'basyx-auth', checked by aas-oauth2-proxy).
-# SLM services use the internal URLs.
+# Keycloak access token with audience 'basyx' (checked by aas-oauth2-proxy). Reading (GET, HEAD; router '<name>-read',
+# middleware 'basyx-auth') needs only the audience, every other method (middleware 'basyx-auth-write') also the realm
+# role 'basyx-write' (part of the default role, see the keycloak role). SLM services use the internal URLs.
 - name: SLM | AAS | Register AAS components at Consul (discovery server)
   ansible.builtin.include_role:
     name: eclipse-slm.consul_client
@@ -75,7 +76,9 @@
         - "aas"
         - "exposed"
         - "traefik.http.routers.aas-discovery.rule=PathPrefix(`{{ ENV.AAS.AAS_DISCOVERY.PATH.EXTERNAL }}`)"
-        - "traefik.http.routers.aas-discovery.middlewares=basyx-auth"
+        - "traefik.http.routers.aas-discovery.middlewares=basyx-auth-write"
+        - "traefik.http.routers.aas-discovery-read.rule=PathPrefix(`{{ ENV.AAS.AAS_DISCOVERY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`))"
+        - "traefik.http.routers.aas-discovery-read.middlewares=basyx-auth"
       meta:
         path: "{{ ENV.AAS.AAS_DISCOVERY.PATH.INTERNAL }}"
     - name: aas-registry
@@ -86,7 +89,9 @@
         - "aas"
         - "exposed"
         - "traefik.http.routers.aas-registry.rule=PathPrefix(`{{ ENV.AAS.AAS_REGISTRY.PATH.EXTERNAL }}`)"
-        - "traefik.http.routers.aas-registry.middlewares=basyx-auth"
+        - "traefik.http.routers.aas-registry.middlewares=basyx-auth-write"
+        - "traefik.http.routers.aas-registry-read.rule=PathPrefix(`{{ ENV.AAS.AAS_REGISTRY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`))"
+        - "traefik.http.routers.aas-registry-read.middlewares=basyx-auth"
       meta:
         path: "{{ ENV.AAS.AAS_REGISTRY.PATH.INTERNAL }}"
     - name: aas-repository
@@ -97,7 +102,9 @@
         - "aas"
         - "exposed"
         - "traefik.http.routers.aas-repository.rule=PathPrefix(`{{ ENV.AAS.AAS_REPOSITORY.PATH.EXTERNAL }}`)"
-        - "traefik.http.routers.aas-repository.middlewares=basyx-auth"
+        - "traefik.http.routers.aas-repository.middlewares=basyx-auth-write"
+        - "traefik.http.routers.aas-repository-read.rule=PathPrefix(`{{ ENV.AAS.AAS_REPOSITORY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`))"
+        - "traefik.http.routers.aas-repository-read.middlewares=basyx-auth"
       meta:
         path: "{{ ENV.AAS.AAS_REPOSITORY.PATH.INTERNAL }}"
     - name: submodel-registry
@@ -108,7 +115,9 @@
         - "aas"
         - "exposed"
         - "traefik.http.routers.submodel-registry.rule=PathPrefix(`{{ ENV.AAS.SUBMODEL_REGISTRY.PATH.EXTERNAL }}`)"
-        - "traefik.http.routers.submodel-registry.middlewares=basyx-auth"
+        - "traefik.http.routers.submodel-registry.middlewares=basyx-auth-write"
+        - "traefik.http.routers.submodel-registry-read.rule=PathPrefix(`{{ ENV.AAS.SUBMODEL_REGISTRY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`))"
+        - "traefik.http.routers.submodel-registry-read.middlewares=basyx-auth"
       meta:
         path: "{{ ENV.AAS.SUBMODEL_REGISTRY.PATH.INTERNAL }}"
     - name: submodel-repository
@@ -119,7 +128,9 @@
         - "aas"
         - "exposed"
         - "traefik.http.routers.submodel-repository.rule=PathPrefix(`{{ ENV.AAS.SUBMODEL_REPOSITORY.PATH.EXTERNAL }}`)"
-        - "traefik.http.routers.submodel-repository.middlewares=basyx-auth"
+        - "traefik.http.routers.submodel-repository.middlewares=basyx-auth-write"
+        - "traefik.http.routers.submodel-repository-read.rule=PathPrefix(`{{ ENV.AAS.SUBMODEL_REPOSITORY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`))"
+        - "traefik.http.routers.submodel-repository-read.middlewares=basyx-auth"
       meta:
         path: "{{ ENV.AAS.SUBMODEL_REPOSITORY.PATH.INTERNAL }}"
     - name: concept-description-repository
@@ -130,7 +141,9 @@
         - "aas"
         - "exposed"
         - "traefik.http.routers.concept-description-repository.rule=PathPrefix(`{{ ENV.AAS.CONCEPTDESCRIPTION_REPOSITORY.PATH.EXTERNAL }}`)"
-        - "traefik.http.routers.concept-description-repository.middlewares=basyx-auth"
+        - "traefik.http.routers.concept-description-repository.middlewares=basyx-auth-write"
+        - "traefik.http.routers.concept-description-repository-read.rule=PathPrefix(`{{ ENV.AAS.CONCEPTDESCRIPTION_REPOSITORY.PATH.EXTERNAL }}`) && (Method(`GET`) || Method(`HEAD`))"
+        - "traefik.http.routers.concept-description-repository-read.middlewares=basyx-auth"
       meta:
         path: "{{ ENV.AAS.CONCEPTDESCRIPTION_REPOSITORY.PATH.INTERNAL }}"
     - name: aas-gui
@@ -158,6 +171,8 @@
       - "exposed"
       - "traefik.http.middlewares.basyx-auth.forwardauth.address=http://aas-oauth2-proxy:4180/oauth2/auth"
       - "traefik.http.middlewares.basyx-auth.forwardauth.authResponseHeaders=X-Auth-Request-User,X-Auth-Request-Preferred-Username"
+      - "traefik.http.middlewares.basyx-auth-write.forwardauth.address=http://aas-oauth2-proxy:4180/oauth2/auth?allowed_groups=role:basyx-write"
+      - "traefik.http.middlewares.basyx-auth-write.forwardauth.authResponseHeaders=X-Auth-Request-User,X-Auth-Request-Preferred-Username"
 
 - name: "SLM | AAS | Register AAS broker at Consul (discovery server)"
   ansible.builtin.include_role:

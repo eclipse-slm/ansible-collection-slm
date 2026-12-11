@@ -188,7 +188,8 @@ services:
       SERVICEMANAGEMENT_URL: "{{ service_management.url.internal }}"
       SERVICEMANAGEMENT_APIKEY: "{{ app_configs['service_management']['security']['api-key-auth']['value'] }}"
       SERVICEMANAGEMENT_INITDIRECTORIES: "{{ ENV.SERVICE_MANAGEMENT.INITIALIZATION_LOCAL_DIRECTORIES }}"
-      SERVICEMANAGEMENT_GITREPOS_URLS: "{{ ENV.SERVICE_MANAGEMENT.INITIALIZATION_GIT_REPOS }}"
+      # $$: ${NAME} placeholders (credentials from INIT.ADDITIONAL_ENVIRONMENT) are resolved by the initializer, not by compose
+      SERVICEMANAGEMENT_GITREPOS_URLS: "{{ ENV.SERVICE_MANAGEMENT.INITIALIZATION_GIT_REPOS | replace('$', '$$') }}"
       CONSUL_SCHEME: "{{ app_configs['service_management']['consul']['scheme'] }}"
       CONSUL_HOST: "{{ app_configs['service_management']['consul']['host'] }}"
       CONSUL_PORT: "{{ app_configs['service_management']['consul']['port'] }}"

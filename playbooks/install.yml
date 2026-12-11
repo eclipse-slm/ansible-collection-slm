@@ -77,6 +77,31 @@
         - eclipse.slm.discovery
         - eclipse.slm.slm
 
+    # The pulls above run in the background. The start tasks below do not pull (compose uses an image that is already
+    # present), so starting before the pulls are done runs an old local image with the same tag. A failed pull fails
+    # here instead of being ignored.
+    - name: Wait until the SLM and Backend Docker images are downloaded
+      ansible.builtin.async_status:
+        jid: "{{ _download_images_job.ansible_job_id }}"
+      vars:
+        _download_images_job: "{{ lookup('ansible.builtin.vars', 'eclipse_slm_' ~ item ~ '_download_images_job', default={}) }}"
+      when: _download_images_job.ansible_job_id is defined
+      loop:
+        - vault
+        - consul
+        - traefik
+        - keycloak
+        - rabbitmq
+        - minio
+        - aas
+        - monitoring
+        - discovery
+        - slm
+      register: download_images_status
+      until: (download_images_status.finished | default(0) | bool) or (download_images_status is failed)
+      retries: 720
+      delay: 5
+
     - name: Start SLM and Backend Services
       when: item.when | default(true)
       ansible.builtin.include_role:

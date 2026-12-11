@@ -23,6 +23,7 @@
     project_name: "{{ additional_service_definition.value.PROJECT_NAME | default(ENV.COMPOSE_PROJECT_NAME) }}"
     definition: "{{ additional_service_compose_definition }}"
     state: present
+    pull: "{{ ENV.PULL_DOCKER_IMAGES | default('missing') }}"  # no download step for these images before the start
 
 - name: "SLM | Store resulting compose file for additional service '{{ additional_service_definition.key }}'"
   ansible.builtin.copy:

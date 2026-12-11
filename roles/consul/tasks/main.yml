@@ -123,6 +123,7 @@
     policies:
       - name: "consul-ui-read"
   register: consul_ui_token_response
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
 
 - name: "SLM | CONSUL | Register consul-oauth2-proxy"
   ansible.builtin.include_role:
@@ -151,6 +152,9 @@
   ansible.builtin.include_role:
     name: eclipse-slm.consul_client
     tasks_from: register_service
+    # The tags contain the consul-ui token (X-Consul-Token header of the Traefik middleware)
+    apply:
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   vars:
     _service_name: "consul-ui"
     _service_port: 8500

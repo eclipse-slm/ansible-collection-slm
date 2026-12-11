@@ -26,6 +26,20 @@
       SLM_IP: "{{ SLM_IP }}"
       INSTALL_DIRECTORY: "{{ INSTALL_DIRECTORY }}"
 
+# Inside a container, localhost and loopback addresses always point to the container itself. The services reach each
+# other via the SLM_HOSTNAME (Traefik, Keycloak issuer URL, extra_hosts "<SLM_HOSTNAME>:host-gateway"), so with a
+# loopback SLM_HOSTNAME they wait forever (e.g. the UI with "Keycloak is unavailable") and Traefik answers 502.
+- name: "SLM | ENV | Assert SLM_HOSTNAME is not a loopback name or address"
+  when: "'SLM_HOSTNAME' in slm_env_required_inputs"
+  ansible.builtin.assert:
+    that:
+      - not (SLM_HOSTNAME | lower | trim) is match('^(localhost|.+\.localhost|127(\.[0-9]+){3}|::1|\[::1\])\.?$')
+    fail_msg: >-
+      SLM_HOSTNAME '{{ SLM_HOSTNAME }}' is a loopback name or address. The SLM containers would reach themselves
+      instead of the host. Use a hostname that resolves to the host's IP on the host and on every client
+      (e.g. slm.local), or the host's IP address.
+    quiet: true
+
 - name: "SLM | ENV | Init ENV based on defaults"
   ansible.builtin.set_fact:
     ENV: "{{ ENV }}"

@@ -4,9 +4,9 @@
 #   - leftover job containers of the ansible-service (label slm.job-id)
 #   - volumes and networks of the compose project and the network of the job containers
 #   - images used by the removed containers and the execution environment images of the ansible-service
-#     (ghcr.io/eclipse-slm/ansible-ee-*, all tags), unless still used by another container. Set the environment
-#     variable SLM_UNINSTALL_REMOVE_IMAGES=false (or the extra var slm_uninstall_remove_images=false) to keep the
-#     images, e.g. for a fast reinstall.
+#     (ghcr.io/eclipse-slm/slm-ansible-service/ee-* and ghcr.io/eclipse-slm/ansible-ee-*, all tags), unless still
+#     used by another container. Set the environment variable SLM_UNINSTALL_REMOVE_IMAGES=false (or the extra var
+#     slm_uninstall_remove_images=false) to keep the images, e.g. for a fast reinstall.
 #
 # Required input: INSTALL_DIRECTORY (environment variable). SLM_VERSION, SLM_HOSTNAME and SLM_IP are not needed.
 - name: "Uninstall SLM"
@@ -19,8 +19,11 @@
     slm_uninstall_remove_images: "{{ lookup('ansible.builtin.env', 'SLM_UNINSTALL_REMOVE_IMAGES') | default('true', true) }}"
     # Label of the job containers started by the ansible-service (DockerJobContainerLauncher.LABEL_JOB_ID)
     slm_uninstall_job_label: "slm.job-id"
-    # Repositories of the execution environment images pulled by the ansible-service (all tags are removed)
-    slm_uninstall_ee_image_prefix: "ghcr.io/eclipse-slm/ansible-ee-"
+    # Repository prefixes of the execution environment images pulled by the ansible-service (all tags are removed):
+    # the base image (default image of jobs) and the images of the capabilities and profilers
+    slm_uninstall_ee_image_prefixes:
+      - "ghcr.io/eclipse-slm/slm-ansible-service/ee-"
+      - "ghcr.io/eclipse-slm/ansible-ee-"
   pre_tasks:
     - name: "Set environment facts"
       ansible.builtin.set_fact:
@@ -137,7 +140,7 @@
               {{ docker_info_remaining.images
                  | rejectattr('Id', 'in', images_in_use)
                  | map(attribute='RepoTags') | map('default', [], true) | flatten
-                 | select('match', slm_uninstall_ee_image_prefix | regex_escape)
+                 | select('match', slm_uninstall_ee_image_prefixes | map('regex_escape') | join('|'))
                  | list }}
           ansible.builtin.set_fact:
             slm_images_to_remove: "{{ (container_images + ee_images) | unique | list }}"

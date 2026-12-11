@@ -35,6 +35,7 @@
     _keycloak_realm_name: "{{ ENV.KEYCLOAK.REALM }}"
 
 - name: "SLM | CONSUL | Register secret in Consul facts"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     consul_keycloak_client: "{{ consul_keycloak_client | combine({'client_secret': client_secret}, recursive=true) }}"
 
@@ -168,6 +169,7 @@
 - name: "SLM | CONSUL | Restart Consul containers for updating configuration"
   block:
     - name: "SLM | CONSUL | Create compose definition from template"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         consul_compose: "{{ lookup('template', 'consul.yml') }}"
 

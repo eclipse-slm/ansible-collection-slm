@@ -18,6 +18,7 @@
         file: "get_master_token.yml"
 
     - name: "SLM | CONSUL | Get master token of existing instance"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       when: consul_container.exists
       ansible.builtin.set_fact:
         ENV: "{{ ENV | combine({
@@ -27,6 +28,7 @@
               }, recursive=true) }}"
 
     - name: "SLM | CONSUL | Create master token"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       when: (ENV.CONSUL.MASTER_TOKEN is not defined) or (ENV.CONSUL.MASTER_TOKEN | default([]) | length == 0) and not consul_container.exists
       ansible.builtin.set_fact:
         ENV: "{{ ENV | combine({
@@ -36,6 +38,7 @@
               }, recursive=true) }}"
 
     - name: "SLM | CONSUL | Update consul_local_config dictionary and override default values"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         consul_local_config: "{{ consul_local_config | default({}) | combine(
         { 'acl': {
@@ -48,11 +51,12 @@
 
 - name: "SLM | CONSUL | Start"
   block:
-    - name: "SLM | CONSUL | Display ENV.CONSUL"
+    - name: "SLM | CONSUL | Display ENV.CONSUL (secrets masked)"
       ansible.builtin.debug:
-        var: ENV.CONSUL
+        msg: "{{ ENV.CONSUL if (slm_log_secrets | default(false) | bool) else (ENV.CONSUL | eclipse.slm.mask_secrets) }}"
 
     - name: "SLM | CONSUL | Create compose definition from template"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         consul_compose: "{{ lookup('template', 'consul.yml') }}"
 
@@ -74,6 +78,7 @@
       delay: 3
 
 - name: "SLM | CONSUL | Store Consul local_config in Consul"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   community.general.consul_kv:
     scheme: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
     host: "{{ ENV.CONSUL.HOST.INTERNAL }}"
@@ -85,6 +90,7 @@
     - { key: "config/consul/local_config", value: "{{ consul_local_config | to_yaml }}" }
 
 - name: "SLM | CONSUL | Create Consul config dictionary and override default values"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     consul_config: "{{ consul_config | default({}) | combine(
     { 'scheme': ENV.CONSUL.SCHEME.INTERNAL,
@@ -97,6 +103,7 @@
     , recursive=true) }}"
 
 - name: "SLM | CONSUL | Store Consul config in Consul"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   community.general.consul_kv:
     scheme: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
     host: "{{ ENV.CONSUL.HOST.INTERNAL }}"

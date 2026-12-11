@@ -23,6 +23,7 @@
     _keycloak_realm_name: "{{ ENV.KEYCLOAK.REALM }}"
 
 - name: SLM | AAS | Generate AAS compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     aas_compose: "{{ lookup('template', 'aas.yml') }}"
 

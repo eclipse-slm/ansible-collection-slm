@@ -4,6 +4,7 @@
 # - eclipse_slm_minio_download_images_async_timeout (default: 3600)
 
 - name: SLM | MINIO | Generate MinIO compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     minio_compose: "{{ lookup('template', 'minio.yml') }}"
 

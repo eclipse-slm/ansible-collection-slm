@@ -4,6 +4,7 @@
 # - eclipse_slm_consul_download_images_async_timeout (default: 3600)
 
 - name: SLM | CONSUL | Generate Consul compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     consul_compose: "{{ lookup('template', 'consul.yml') }}"
 

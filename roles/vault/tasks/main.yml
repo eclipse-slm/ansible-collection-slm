@@ -11,6 +11,7 @@
 - name: "VAULT | Start Vault"
   block:
   - name: "VAULT | Create compose definition from template"
+    no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
     ansible.builtin.set_fact:
       vault_compose: "{{ lookup('template', 'vault.yml') }}"
 

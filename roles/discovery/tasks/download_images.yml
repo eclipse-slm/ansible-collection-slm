@@ -4,6 +4,7 @@
 # - eclipse_slm_discovery_download_images_async_timeout (default: 3600)
 
 - name: SLM | DISCOVERY | Generate Discovery compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     discovery_compose: "{{ lookup('template', 'discovery.yml') }}"
 

@@ -6,6 +6,7 @@
 # The compose template references the Consul token and the Keycloak client secret of prometheus-aas, which are not
 # needed to pull images (and do not exist yet); fill them with placeholders if they are not defined yet.
 - name: SLM | MONITORING | Generate Monitoring compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     monitoring_compose: "{{ lookup('template', 'monitoring.yml', template_vars={'_consul_token': _consul_token | default(''), 'prometheus_aas_client_secret': prometheus_aas_client_secret | default('')}) }}"
 

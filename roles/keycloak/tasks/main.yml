@@ -12,6 +12,7 @@
 - name: "SLM | KEYCLOAK | Get config"
   block:
   - name: "SLM | KEYCLOAK | Check if config exists in Consul"
+    no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
     community.general.consul_kv:
       scheme: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
       host: "{{ ENV.CONSUL.HOST.INTERNAL }}"
@@ -21,6 +22,7 @@
     register: keycloak_config_consul
 
   - name: "SLM | KEYCLOAK | Set keycloak_config fact if config exists in Consul"
+    no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
     ansible.builtin.set_fact:
       keycloak_config: "{{ keycloak_config_consul.data.Value | from_yaml }}"
     when: keycloak_config_consul.data.Value is defined
@@ -29,6 +31,7 @@
     when: keycloak_config_consul.data.Value is not defined
     block:
     - name: "SLM | KEYCLOAK | Create admin password"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         ENV: "{{ ENV | combine( {
                 'KEYCLOAK': { 
@@ -38,6 +41,7 @@
       when: (ENV.KEYCLOAK.ADMIN_PASSWORD is not defined) or (ENV.KEYCLOAK.ADMIN_PASSWORD | default([]) | length == 0)
 
     - name: "SLM | KEYCLOAK | Create database password"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         ENV: "{{ ENV | combine({
                 'KEYCLOAK':{ 
@@ -49,6 +53,7 @@
       when: (ENV.KEYCLOAK.DATABASE.PASSWORD is not defined) or (ENV.KEYCLOAK.DATABASE.PASSWORD | default([]) | length == 0)
 
     - name: "SLM | KEYCLOAK | Create database root password"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         ENV: "{{ ENV | combine({
                 'KEYCLOAK': { 
@@ -60,10 +65,12 @@
       when: (ENV.KEYCLOAK.DATABASE.ROOT_PASSWORD is not defined) or (ENV.KEYCLOAK.DATABASE.ROOT_PASSWORD | default([]) | length == 0)
 
     - name: "SLM | KEYCLOAK | Update keycloak_config dictionary and override default values"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         keycloak_config: "{{ keycloak_config | default({}) | combine( lookup('template', 'keycloak_config.j2') | from_yaml, recursive=true) }}"
 
     - name: "SLM | KEYCLOAK | Store Keycloak config in Consul"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       community.general.consul_kv:
         scheme: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
         host: "{{ ENV.CONSUL.HOST.INTERNAL }}"
@@ -105,6 +112,7 @@
 - name: "SLM | KEYCLOAK | Start Keycloak containers"
   block:
     - name: "SLM | KEYCLOAK | Create compose definition from template"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         keycloak_compose: "{{ lookup('template', 'keycloak.yml') }}"
 

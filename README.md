@@ -13,6 +13,9 @@ This is an Ansible collection named `eclipse.slm` (version 1.1.0) designed to ma
   (image `ghcr.io/eclipse-slm/ansible:2.22.1`, Python 3.14). Since ansible-core 2.22 generated secrets such as the
   Consul master token are shown as `$REDACTED$` in the output; the token is stored in
   `<INSTALL_DIRECTORY>/deployment/.env`.
+- **Secrets in the output:** the installer log is shown in the installer UI, so tasks that handle passwords, tokens or
+  client secrets run with `no_log`, and the printed `ENV` is masked (filter `eclipse.slm.mask_secrets`). For debugging,
+  `-e slm_log_secrets=true` prints them again (also in the `eclipse-slm.*_client` roles); never share such a log.
 
 ### Main Components
 

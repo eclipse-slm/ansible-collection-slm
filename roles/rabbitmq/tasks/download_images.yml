@@ -6,6 +6,7 @@
 # The compose template references runtime config (the admin credentials) which
 # is not needed to pull images; fill it with placeholders if it is not defined yet.
 - name: SLM | RABBITMQ | Generate RabbitMQ compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     rabbitmq_compose: "{{ lookup('template', 'rabbitmq.yml', template_vars={'app_configs': _rabbitmq_placeholder_app_configs | combine(app_configs | default({}), recursive=true)}) }}"
   vars:

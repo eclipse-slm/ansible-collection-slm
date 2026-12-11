@@ -40,6 +40,13 @@ keycloak_realm_roles:
   # Service accounts that read the AAS of every resource (the Asset Interfaces Description), e.g. prometheus-aas
   - name: slm-resource-reader
     isDefault: false
+  # Write access to the BaSyx APIs through Traefik (middleware 'basyx-auth-write', checked by aas-oauth2-proxy):
+  # composite of the realm's default role, so every user and the per-resource clients 'slm-resource-<id>' of
+  # Resource Management have it. Service Management removes the default role from the service account of the
+  # per-service-instance clients 'slm-service-<id>' (read access only).
+  - name: basyx-write
+    isDefault: false
+    composite_of_default_role: true
 
 keycloak_default_user:
   username: fabos

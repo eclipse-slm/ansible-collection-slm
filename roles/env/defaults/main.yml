@@ -175,6 +175,10 @@ ENV:
     ENABLED: true
     IMAGE: "ghcr.io/eclipse-slm/slm/resource-management:{{ SLM_VERSION }}"
     ADDITIONAL_ENVIRONMENT: {}
+    # Known AAS submodel templates (slm.aas.submodel-templates): offered for service options of type AAS_SM_TEMPLATE
+    SUBMODEL_TEMPLATES:
+      - NAME: Camera
+        SEMANTIC_ID: https://eclipse.dev/slm/aas/sm/Camera
     DRIVERS:
       ENABLED: false
       COMPOSE_DEFINITION: {}

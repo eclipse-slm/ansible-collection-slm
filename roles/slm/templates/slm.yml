@@ -59,6 +59,10 @@ services:
       AAS_SERVER_MQTT_CLIENTID: resource-management
       AAS_SERVER_MQTT_REPOSITORYNAME: resource-management
       AAS_SERVER_MQTT_PASSWORD: "{{ ENV.AAS.AAS_BROKER.USERS.RESOURCE_MANAGEMENT.PASSWORD }}"
+{% for template in (ENV.RESOURCE_MANAGEMENT.SUBMODEL_TEMPLATES | default([])) %}
+      SLM_AAS_SUBMODELTEMPLATES_{{ loop.index0 }}_NAME: "{{ template.NAME }}"
+      SLM_AAS_SUBMODELTEMPLATES_{{ loop.index0 }}_SEMANTICID: "{{ template.SEMANTIC_ID }}"
+{% endfor %}
 {% for key, value in (ENV.RESOURCE_MANAGEMENT.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"
 {% endfor %}

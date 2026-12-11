@@ -93,22 +93,32 @@
     - "{{ include_vars_env_custom }}"
     - "{{ include_vars_env_override }}"
 
+# INSTALL_DIRECTORY holds the passwords and tokens of the installation (env.yml, the compose files and .env in
+# deployment): not readable for other users. The containers bind mount their files from it, which does not depend on
+# the mode of the parent directories.
+- name: "SLM | ENV | Create {{ INSTALL_DIRECTORY }} directory"
+  when: slm_env_write_files | bool
+  ansible.builtin.file:
+    path: "{{ INSTALL_DIRECTORY }}"
+    state: directory
+    mode: "0750"
+
 - name: "SLM | ENV | Create directories required by installer"
   when: slm_env_write_files | bool
   ansible.builtin.file:
-    path: "{{ INSTALL_DIRECTORY }}/{{ item }}"
+    path: "{{ INSTALL_DIRECTORY }}/{{ item.path }}"
     state: directory
-    mode: "0755"
+    mode: "{{ item.mode }}"
   loop:
-    - config
-    - deployment
+    - { path: config, mode: "0755" }
+    - { path: deployment, mode: "0750" }
 
 - name: "SLM | ENV | Write env.yml to {{ INSTALL_DIRECTORY }} directory"
   when: slm_env_write_files | bool
   ansible.builtin.copy:
     content: "{{ ENV | to_nice_yaml }}"
     dest: "{{ INSTALL_DIRECTORY }}/env.yml"
-    mode: "0644"
+    mode: "0600"
 
 # Secret values are masked; run with -e slm_log_secrets=true to print them (and the results of all tasks that handle
 # secrets) for debugging.

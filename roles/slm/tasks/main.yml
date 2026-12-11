@@ -98,6 +98,7 @@
 - name: "SLM | Start SLM components | Platform Management"
   block:
     - name: "SLM | Set SLM compose fact"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         slm_compose: "{{ lookup('template', 'slm-platform-management.yml') }}"
 
@@ -126,6 +127,8 @@
       delay: 3
 
     - name: "SLM | Create new users via Platform Management API based on ENV.USERS list"
+      # The result of each item contains the user with its password
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.uri:
         url: "{{ platform_management.url.internal }}/users"
         method: POST
@@ -145,10 +148,12 @@
       loop: "{{ ENV.USERS }}"
       loop_control:
         loop_var: USER
+        label: "{{ USER.USERNAME }}"
 
 - name: "SLM | Start SLM components | Rest of SLM components"
   block:
     - name: "SLM | Set SLM compose fact"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         slm_compose: "{{ lookup('template', 'slm.yml') }}"
 

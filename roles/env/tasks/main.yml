@@ -41,6 +41,7 @@
     quiet: true
 
 - name: "SLM | ENV | Init ENV based on defaults"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     ENV: "{{ ENV }}"
 
@@ -57,6 +58,7 @@
     #   register: env_custom_file
 
     - name: "SLM | ENV | Import config from env.custom.yml"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       # when:
       #   - env_custom_file.stat.exists
       #   - env_custom_file.stat.readable
@@ -73,6 +75,7 @@
     #   register: env_override_file
 
     - name: "SLM | ENV | Import config from env.override.yml"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       # when:
       #   - env_override_file.stat.exists
       #   - env_override_file.stat.readable
@@ -82,6 +85,7 @@
       ignore_errors: true
 
 - name: "SLM | ENV | Combine facts from env.custom.yml and env.override.yml"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   when: item.ansible_facts is defined
   ansible.builtin.set_fact:
     ENV: "{{ ENV | combine(item.ansible_facts, recursive=true) }}"
@@ -106,9 +110,11 @@
     dest: "{{ INSTALL_DIRECTORY }}/env.yml"
     mode: "0644"
 
-- name: "SLM | ENV | Print ENV variable"
+# Secret values are masked; run with -e slm_log_secrets=true to print them (and the results of all tasks that handle
+# secrets) for debugging.
+- name: "SLM | ENV | Print ENV variable (secrets masked)"
   ansible.builtin.debug:
-    var: ENV
+    msg: "{{ ENV if (slm_log_secrets | default(false) | bool) else (ENV | eclipse.slm.mask_secrets) }}"
 
 - name: "SLM | ENV | Define global facts"
   ansible.builtin.set_fact:

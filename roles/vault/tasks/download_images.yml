@@ -4,6 +4,7 @@
 # - eclipse_slm_vault_download_images_async_timeout (default: 3600)
 
 - name: SLM | VAULT | Generate Vault compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     vault_compose: "{{ lookup('template', 'vault.yml') }}"
 

@@ -7,6 +7,7 @@
 # which are not needed to pull images; fill them with placeholders if they are
 # not defined yet.
 - name: SLM | TRAEFIK | Generate Traefik compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     traefik_compose: "{{ lookup('template', 'traefik.yml', template_vars={'_consul_token': _consul_token | default(''), 'app_configs': _traefik_placeholder_app_configs | combine(app_configs | default({}), recursive=true)}) }}"
   vars:

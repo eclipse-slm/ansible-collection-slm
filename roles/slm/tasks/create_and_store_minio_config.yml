@@ -14,6 +14,7 @@
   when: app_configs[_app_name]['minio'] is not defined
   block:
     - name: "SLM | Minio | Create passwords"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         minio_password: "{{ lookup('ansible.builtin.password', '/dev/null', chars=['ascii_letters', 'digits'], length=24) }}"
         minio_access_key: "{{ lookup('ansible.builtin.password', '/dev/null', chars=['ascii_letters', 'digits'], length=20) }}"

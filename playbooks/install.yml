@@ -28,6 +28,9 @@
         username: "{{ item.username }}"
         password: "{{ item.password }}"
       loop: "{{ docker_registry_logins }}"
+      loop_control:
+        # The item holds the password
+        label: "{{ item.registry_url | default('') }}"
       when: >
         ((item.registry_url is defined) and (item.registry_url|length > 0)) and
         ((item.username is defined) and (item.username|length > 0)) and
@@ -135,11 +138,10 @@
         _consul_token: "{{ ENV.CONSUL.MASTER_TOKEN }}"
         _store_env_file: "{{ INSTALL_DIRECTORY }}/deployment/.env"
 
-    # ansible-core >= 2.22 masks generated secrets (password lookup) in the output as $REDACTED$, so the token is usually
-    # not readable here; it is stored in {{ INSTALL_DIRECTORY }}/deployment/.env (CONSUL_MASTER_TOKEN).
+    # The installer log is shown in the installer UI, so the summary does not print the Consul master token itself
     - name: "Display installation summary"
       ansible.builtin.debug:
         msg: >-
           Eclipse Service Lifecycle Management version '{{ ENV.SLM_VERSION }}' successfully installed:
-          Consul Master Token: {{ ENV.CONSUL.MASTER_TOKEN }} (see CONSUL_MASTER_TOKEN in {{ INSTALL_DIRECTORY }}/deployment/.env)
+          Consul Master Token: see CONSUL_MASTER_TOKEN in {{ INSTALL_DIRECTORY }}/deployment/.env
           | Install Directory: {{ INSTALL_DIRECTORY }}

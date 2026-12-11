@@ -1,6 +1,7 @@
 - name: "SLM | DISCOVERY | Start discovery components"
   block:
     - name: "SLM | DISCOVERY | Set discovery compose fact"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         discovery_compose: "{{ lookup('template', 'discovery.yml') }}"
 

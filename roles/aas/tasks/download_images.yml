@@ -4,6 +4,7 @@
 # - eclipse_slm_aas_download_images_async_timeout (default: 3600)
 
 - name: SLM | AAS | Generate AAS compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     aas_compose: "{{ lookup('template', 'aas.yml') }}"
 

@@ -44,6 +44,7 @@
       no_log: true
 
 - name: "SLM | MONITORING | Generate docker-compose file"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     monitoring_compose: "{{ lookup('template', 'monitoring.yml') }}"
 

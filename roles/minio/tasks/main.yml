@@ -25,6 +25,7 @@
       no_log: true
 
     - name: "SLM | MINIO | Set minio_config"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         minio_config: "{{ minio_config_consul.data.Value | from_yaml }}"
       when: minio_config_consul.data.Value is defined
@@ -34,6 +35,7 @@
       no_log: true
       block:
         - name: "SLM | MINIO | Set admin password"
+          no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
           ansible.builtin.set_fact:
             ENV: "{{ ENV | combine({
                     'MINIO': {
@@ -47,6 +49,7 @@
       no_log: true
       block:
         - name: "SLM | MINIO | Create admin password"
+          no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
           when: (ENV.MINIO.ADMIN_PASSWORD is not defined) or (ENV.MINIO.ADMIN_PASSWORD | default([]) | length == 0)
           ansible.builtin.set_fact:
             ENV: "{{ ENV | combine({
@@ -56,6 +59,7 @@
                     }, recursive=true) }}"
 
         - name: "SLM | MINIO | Update minio_config dictionary and override default values"
+          no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
           ansible.builtin.set_fact:
             minio_config: "{{ minio_config | combine(
             { 'scheme': ENV.MINIO.SCHEME.INTERNAL,
@@ -72,6 +76,7 @@
         , recursive=true) }}"
 
         - name: "SLM | MINIO | Store Minio config in Consul"
+          no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
           community.general.consul_kv:
             scheme: "{{ ENV.CONSUL.SCHEME.INTERNAL }}"
             host: "{{ ENV.CONSUL.HOST.INTERNAL }}"
@@ -85,6 +90,7 @@
 - name: "SLM | MINIO | Start Minio"
   block:
     - name: "SLM | MINIO | Create compose definition from template"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         minio_compose: "{{ lookup('template', 'minio.yml') }}"
 

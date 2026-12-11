@@ -24,12 +24,14 @@
   when: database_host is defined
   block:
   - name: "SLM | Create passwords"
+    no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
     when: app_configs[_app_name]['database'] is not defined
     ansible.builtin.set_fact:
       database_root_password: "{{ lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'ascii_uppercase', 'digits'], length=24) }}"
       database_user_password: "{{ lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'ascii_uppercase', 'digits'], length=24) }}"
 
   - name: "SLM | Get passwords"
+    no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
     when: app_configs[_app_name]['database'] is defined
     ansible.builtin.set_fact:
       database_root_password: "{{ app_configs[_app_name]['database']['root_password'] }}"
@@ -39,10 +41,12 @@
   when: security_auth_api_key_enabled | default(false) | bool
   block:
     - name: "SLM | Determine existing API key value"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         __existing_api_key_value: "{{ app_configs.get(_app_name, {}).get('security', {}).get('api-key-auth', {}).get('value', '') }}"
 
     - name: "SLM | Create or reuse API key"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         __api_key_value: >-
           {{

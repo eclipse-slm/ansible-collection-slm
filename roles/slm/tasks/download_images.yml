@@ -10,6 +10,7 @@
     file: download_images.yml
 
 - name: SLM | Generate SLM compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     slm_download_compose: "{{ _slm_platform_management_compose | combine(_slm_compose, _slm_as_compose, recursive=true) }}"
   vars:

@@ -9,6 +9,7 @@
 - name: "SLM | IRS | Start Information Receiving Service"
   block:
     - name: "SLM | IRS | Create compose fact"
+      no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
       ansible.builtin.set_fact:
         irs_compose: "{{ lookup('template', 'irs.yml') }}"
 

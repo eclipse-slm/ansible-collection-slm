@@ -57,6 +57,7 @@
       loop: "{{ _traefik_additional_config | default({}) | dict2items }}"
 
 - name: "Traefik | Create compose definition from template"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     traefik_compose: "{{ lookup('template', 'traefik.yml') }}"
 

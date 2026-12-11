@@ -7,6 +7,7 @@
 # which is not needed to pull images; fill it with placeholders if it is not
 # defined yet.
 - name: SLM | KEYCLOAK | Generate Keycloak compose file
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     keycloak_compose: "{{ lookup('template', 'keycloak.yml', template_vars={'keycloak_config': _keycloak_placeholder_config | combine(keycloak_config | default({}), recursive=true)}) }}"
   vars:

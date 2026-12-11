@@ -42,6 +42,7 @@
           service-management-url: "{{ service_management.url.proxy }}"
 
 - name: "SLM | Ansible Service | Set compose definition"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"
   ansible.builtin.set_fact:
     ansible_service_compose: "{{ lookup('template', 'ansible-service.yml') }}"
 

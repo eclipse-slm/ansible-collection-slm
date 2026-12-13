@@ -1,6 +1,6 @@
 services:
   rabbitmq:
-    image: 'rabbitmq:{{ ENV.RABBITMQ.VERSION }}'
+    image: "{{ ENV.RABBITMQ.IMAGE }}"
     restart: unless-stopped
     environment:
       - 'RABBITMQ_DEFAULT_USER={{ app_configs.rabbitmq.users.admin.username }}'

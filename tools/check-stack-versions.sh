@@ -15,7 +15,7 @@ defaults=roles/env/defaults/main.yml
 registry="ghcr.io/eclipse-slm/slm-stack"
 status=0
 
-printf '%-12s %-14s %-14s %s\n' image collection slm-stack result
+printf '%-30s %-30s %-30s %s\n' image collection slm-stack result
 for image in $(grep -oE "${registry}/[a-z0-9-]+:" "$defaults" | sed -E "s#${registry}/(.*):#\1#" | sort -u); do
   pinned=$(grep -oE "${registry}/${image}:[^\"' ]+" "$defaults" | sed -E "s#.*:##" | sort -u)
   if [[ $(wc -l <<<"$pinned") -ne 1 ]]; then
@@ -37,7 +37,7 @@ for image in $(grep -oE "${registry}/[a-z0-9-]+:" "$defaults" | sed -E "s#${regi
     result=DIFFERENT
     status=1
   fi
-  printf '%-12s %-14s %-14s %s\n' "$image" "$pinned" "$built" "$result"
+  printf '%-30s %-30s %-30s %s\n' "$image" "$pinned" "$built" "$result"
 done
 
 if [[ $status -ne 0 && "$update" == "true" ]]; then

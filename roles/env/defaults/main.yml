@@ -242,7 +242,7 @@ ENV:
         EXTERNAL: 3330
     DOCKER:
       # The ansible-service never mounts the Docker socket, it talks to this proxy (internal network, no published port)
-      SOCKET_PROXY_IMAGE: "tecnativa/docker-socket-proxy:v0.5.0"
+      SOCKET_PROXY_IMAGE: "ghcr.io/eclipse-slm/slm-stack/docker-socket-proxy:v0.5.0"
       SOCKET_PROXY_HOST: "docker-socket-proxy"
       SOCKET_PROXY_PORT: 2375
       # Log streams and container waits stay open as long as a job runs
@@ -304,7 +304,10 @@ ENV:
     PATH:
       INTERNAL: ""
       EXTERNAL: ""
-    ESM_VERSION: 0.11.2
+    ESM_IMAGE: "ghcr.io/eclipse-slm/slm-stack/consul-esm:0.11.2"
+    # Login in front of the Consul UI
+    OAUTH2_PROXY:
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/oauth2-proxy:v7.15.5"
     MASTER_TOKEN: ''
 
   KEYCLOAK:
@@ -366,9 +369,8 @@ ENV:
       TTL: '43800h'  # 5 years
 
   AAS:
-    BASYX_VERSION: 2.0.0-milestone-17
     AAS_GUI:
-      VERSION: v2-261113
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-gui:v2-261209"
       SCHEME:
         INTERNAL: http
         EXTERNAL: https
@@ -382,6 +384,7 @@ ENV:
         INTERNAL: "/aas/ui"
         EXTERNAL: "/aas/ui"
     DATABASE:
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mongo:8.2.12"
       HOST:
         INTERNAL: "aas-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"
@@ -413,8 +416,9 @@ ENV:
           PASSWORD: ''
     # Token check of the BaSyx APIs behind Traefik (see roles/aas)
     OAUTH2_PROXY:
-      VERSION: v7.15.5
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/oauth2-proxy:v7.15.5"
     AAS_DISCOVERY:
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-discovery:2.0.0-milestone-17"
       SCHEME:
         INTERNAL: http
         EXTERNAL: https
@@ -429,6 +433,7 @@ ENV:
         INTERNAL: "/aas/discovery"
         EXTERNAL: "/aas/discovery"
     AAS_REGISTRY:
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-registry-log-mongodb:2.0.0-milestone-17"
       SCHEME:
         INTERNAL: http
         EXTERNAL: https
@@ -442,6 +447,9 @@ ENV:
       PATH:
         INTERNAL: "/aas/shell-registry"
         EXTERNAL: "/aas/shell-registry"
+    # The AAS environment serves the AAS, submodel and concept description repositories
+    AAS_ENVIRONMENT:
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-environment:2.0.0-milestone-17"
     AAS_REPOSITORY:
       SCHEME:
         INTERNAL: http
@@ -457,6 +465,7 @@ ENV:
         INTERNAL: "/aas/environment"
         EXTERNAL: "/aas/environment"
     SUBMODEL_REGISTRY:
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/submodel-registry-log-mongodb:2.0.0-milestone-17"
       SCHEME:
         INTERNAL: http
         EXTERNAL: https
@@ -511,7 +520,7 @@ ENV:
   # MinIO fork. It keeps the MinIO S3/admin APIs and MINIO_* settings, so the
   # service is still called "minio" throughout the stack.
   MINIO:
-    VERSION: RELEASE.2026-11-12T00-00-00Z
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/silo:RELEASE.2026-11-12T00-00-00Z"
     SCHEME:
       INTERNAL: http
       EXTERNAL: http
@@ -528,7 +537,7 @@ ENV:
     ADMIN_PASSWORD: ''
 
   RABBITMQ:
-    VERSION: 4.0.5-management-alpine
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/rabbitmq:4.0.5-management-alpine"
     ADMIN_USERNAME: 'admin'
     ADMIN_PASSWORD: ''
     SCHEME:
@@ -546,7 +555,7 @@ ENV:
 
   DISCOVERY:
     DRIVER_REGISTRY:
-      VERSION: v3.3.0
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/asset-link-registry:v3.3.0"
       HOST:
         INTERNAL: "driver-registry"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

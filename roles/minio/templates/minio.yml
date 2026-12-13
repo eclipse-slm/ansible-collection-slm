@@ -1,6 +1,6 @@
 services:
   minio:
-    image: "pgsty/silo:{{ ENV.MINIO.VERSION }}"
+    image: "{{ ENV.MINIO.IMAGE }}"
     restart: unless-stopped
     command: silo server --console-address :{{ ENV.MINIO.CONSOLE_PORT.INTERNAL }} --address :{{ ENV.MINIO.API_PORT.INTERNAL }}
     ports:

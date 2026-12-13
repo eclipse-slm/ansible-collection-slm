@@ -1,7 +1,7 @@
 services:
 
   driver-registry:
-    image: "ghcr.io/industrial-asset-hub/asset-link-sdk/registry:{{ ENV.DISCOVERY.DRIVER_REGISTRY.VERSION }}"
+    image: "{{ ENV.DISCOVERY.DRIVER_REGISTRY.IMAGE }}"
     restart: unless-stopped
     logging:
       driver: "json-file"

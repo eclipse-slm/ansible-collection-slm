@@ -27,7 +27,7 @@ services:
       test: [ "CMD", "curl", "http://localhost:{{ ENV.CONSUL.PORT.INTERNAL }}" ]
 
   consul-esm:
-    image: "hashicorp/consul-esm:{{ ENV.CONSUL.ESM_VERSION }}"
+    image: "{{ ENV.CONSUL.ESM_IMAGE }}"
     restart: unless-stopped
     logging:
       driver: "json-file"
@@ -41,7 +41,7 @@ services:
       - "{{ ENV.SLM_HOSTNAME }}:host-gateway"
 
   consul-oauth2-proxy:
-    image: quay.io/oauth2-proxy/oauth2-proxy:{{ ENV.CONSUL.OAUTH2_PROXY.VERSION | default('v7.15.5') }}   # pin a version
+    image: "{{ ENV.CONSUL.OAUTH2_PROXY.IMAGE }}"
     restart: unless-stopped
     command: --ssl-insecure-skip-verify
     extra_hosts:

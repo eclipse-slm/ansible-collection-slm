@@ -1,6 +1,6 @@
 services:
   aas-discovery:
-    image: "eclipsebasyx/aas-discovery:{{ ENV.AAS.BASYX_VERSION }}"
+    image: "{{ ENV.AAS.AAS_DISCOVERY.IMAGE }}"
     restart: unless-stopped
 {% if (ENV.AAS.AAS_DISCOVERY.PORT.EXTERNAL | int) > 0 %}
     # No auth on the BaSyx APIs: published only on request
@@ -35,7 +35,7 @@ services:
       start_period: 15s
 
   aas-registry:
-    image: "eclipsebasyx/aas-registry-log-mongodb:{{ ENV.AAS.BASYX_VERSION }}"
+    image: "{{ ENV.AAS.AAS_REGISTRY.IMAGE }}"
     restart: unless-stopped
 {% if (ENV.AAS.AAS_REGISTRY.PORT.EXTERNAL | int) > 0 %}
     # No auth on the BaSyx APIs: published only on request
@@ -63,7 +63,7 @@ services:
       start_period: 15s
 
   submodel-registry:
-    image: "eclipsebasyx/submodel-registry-log-mongodb:{{ ENV.AAS.BASYX_VERSION }}"
+    image: "{{ ENV.AAS.SUBMODEL_REGISTRY.IMAGE }}"
     restart: unless-stopped
 {% if (ENV.AAS.SUBMODEL_REGISTRY.PORT.EXTERNAL | int) > 0 %}
     # No auth on the BaSyx APIs: published only on request
@@ -91,7 +91,7 @@ services:
       start_period: 15s
 
   aas-environment:
-    image: "eclipsebasyx/aas-environment:{{ ENV.AAS.BASYX_VERSION }}"
+    image: "{{ ENV.AAS.AAS_ENVIRONMENT.IMAGE }}"
     restart: unless-stopped
     environment:
       SERVER_PORT: "{{ ENV.AAS.AAS_REPOSITORY.PORT.INTERNAL }}"
@@ -134,7 +134,7 @@ services:
       start_period: 15s
 
   aas-gui:
-    image: "eclipsebasyx/aas-gui:{{ ENV.AAS.AAS_GUI.VERSION }}"
+    image: "{{ ENV.AAS.AAS_GUI.IMAGE }}"
     restart: unless-stopped
 #    ports:
 #      - "{{ ENV.AAS.AAS_GUI.PORT.EXTERNAL }}:{{ ENV.AAS.AAS_GUI.PORT.INTERNAL }}"
@@ -151,7 +151,7 @@ services:
   # Token check of the BaSyx APIs for Traefik (forwardauth middleware 'basyx-auth'): accepts only requests with a
   # valid access token of the realm with audience 'basyx' (no login flow, no cookies)
   aas-oauth2-proxy:
-    image: "quay.io/oauth2-proxy/oauth2-proxy:{{ ENV.AAS.OAUTH2_PROXY.VERSION }}"
+    image: "{{ ENV.AAS.OAUTH2_PROXY.IMAGE }}"
     restart: unless-stopped
     command: --ssl-insecure-skip-verify
     extra_hosts:
@@ -177,7 +177,7 @@ services:
       OAUTH2_PROXY_HTTP_ADDRESS: 0.0.0.0:4180
 
   aas-database:
-    image: mongo:8.2.12
+    image: "{{ ENV.AAS.DATABASE.IMAGE }}"
     restart: unless-stopped
     networks:
       default:

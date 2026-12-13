@@ -47,7 +47,7 @@ ENV:
       IS_ADMIN: true
 
   TRAEFIK:
-    IMAGE: "ghcr.io/eclipse-slm/slm-stack/traefik:v3.8.0"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/traefik:v3.8.1"
     SCHEME:
       INTERNAL: http
       EXTERNAL: https
@@ -307,7 +307,7 @@ ENV:
     ESM_IMAGE: "ghcr.io/eclipse-slm/slm-stack/consul-esm:0.11.2"
     # Login in front of the Consul UI
     OAUTH2_PROXY:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/oauth2-proxy:v7.15.5"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/oauth2-proxy:v7.15.6"
     MASTER_TOKEN: ''
 
   KEYCLOAK:
@@ -416,7 +416,7 @@ ENV:
           PASSWORD: ''
     # Token check of the BaSyx APIs behind Traefik (see roles/aas)
     OAUTH2_PROXY:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/oauth2-proxy:v7.15.5"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/oauth2-proxy:v7.15.6"
     AAS_DISCOVERY:
       IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-discovery:2.0.0-milestone-17"
       SCHEME:
@@ -537,7 +537,7 @@ ENV:
     ADMIN_PASSWORD: ''
 
   RABBITMQ:
-    IMAGE: "ghcr.io/eclipse-slm/slm-stack/rabbitmq:4.0.5-management-alpine"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/rabbitmq:4.4.1-management-alpine"
     ADMIN_USERNAME: 'admin'
     ADMIN_PASSWORD: ''
     SCHEME:
@@ -555,7 +555,7 @@ ENV:
 
   DISCOVERY:
     DRIVER_REGISTRY:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/asset-link-registry:v3.3.0"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/asset-link-registry:v3.4.2"
       HOST:
         INTERNAL: "driver-registry"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

@@ -57,6 +57,10 @@ keycloak_realm_roles:
   # or execute them.
   - name: slm-agent
     isDefault: false
+  # May approve change requests (approver role of the default risk classes in Service Management; an administrator
+  # can assign other roles or groups per risk class)
+  - name: slm-approver
+    isDefault: false
 
 keycloak_default_user:
   username: fabos

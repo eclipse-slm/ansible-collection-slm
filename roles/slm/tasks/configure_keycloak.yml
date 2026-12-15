@@ -25,6 +25,7 @@
   loop: "{{ keycloak_clients }}"
   loop_control:
     label: "{{ item.client_id }}"
+    loop_var: item
   when: item.service_account_realm_roles | default([]) | length > 0
 
 - name: "SLM | Create Keycloak group for service account of clients"

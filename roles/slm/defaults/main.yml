@@ -28,9 +28,10 @@ keycloak_clients:
     public_client: false
     service_accounts_enabled: true
     assign_client_role_to_service_account: true
-    # Automatic rollback after a failed post-deployment check runs without user token (see assign_service_account_realm_roles.yml)
+    # Time-shifted jobs (e.g. automatic rollback after a failed post-deployment check) run without user token as
+    # system with the narrow role 'slm-system' (see assign_service_account_realm_roles.yml)
     service_account_realm_roles:
-      - slm-admin
+      - slm-system
     protocol_mappers:
       audience: true
       groups: true

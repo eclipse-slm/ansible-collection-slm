@@ -158,6 +158,7 @@ services:
       AAS_SUBMODELREPOSITORY_URL: "{{ aas.submodel_repository.url.internal }}"
       AAS_CONCEPTDESCRIPTIONSREPOSITORY_URL: "{{ aas.concept_description_repository.url.internal }}"
       SERVICEMANAGEMENT_URL: "{{ service_management.url.internal }}"
+      CHANGE_MANAGEMENT_AGENT_CLIENTS: "{{ ENV.SERVICE_MANAGEMENT.CHANGE_MANAGEMENT_AGENT_CLIENTS | default('') }}"
 {% for key, value in (ENV.SERVICE_MANAGEMENT.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"
 {% endfor %}

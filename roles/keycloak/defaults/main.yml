@@ -51,6 +51,24 @@ keycloak_realm_roles:
   - name: basyx-write
     isDefault: false
     composite_of_default_role: true
+  # May trigger jobs in the SLM (deploy / update / undeploy of services, checked by Service Management). Composite
+  # of the realm's default role, so every user and service account has it. Clients of agents get 'slm-user' and
+  # 'slm-agent' explicitly instead of the default role: they may propose change requests but not execute them.
+  - name: slm-operator
+    isDefault: false
+    composite_of_default_role: true
+  # Marks agents (AI or automation acting on their own): they may create and read change requests, never approve
+  # or execute them.
+  - name: slm-agent
+    isDefault: false
+  # May approve change requests (approver role of the default risk classes in Service Management; an administrator
+  # can assign other roles or groups per risk class)
+  - name: slm-approver
+    isDefault: false
+  # Devices and edge guards: may submit audit events for service instances they can access (never deploy or
+  # approve anything)
+  - name: slm-device
+    isDefault: false
 
 keycloak_default_user:
   username: fabos

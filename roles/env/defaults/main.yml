@@ -253,6 +253,9 @@ ENV:
   SERVICE_MANAGEMENT:
     ENABLED: true
     IMAGE: "ghcr.io/eclipse-slm/slm/service-management:{{ SLM_VERSION }}"
+    # OAuth clients (azp, comma separated) whose calls count as agent calls although they carry the user's roles:
+    # they then need a change request for every change. Empty: calls through any client count as the person's.
+    CHANGE_MANAGEMENT_AGENT_CLIENTS: ""
     ADDITIONAL_ENVIRONMENT: {}
     INIT:
       ENABLED: true

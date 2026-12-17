@@ -33,6 +33,13 @@
           allowed-client-ids:
             - resource_management
             - service_management
+          # Jobs that Service Management runs with its own service account token (time-shifted jobs, automatic
+          # rollback, checks) are system jobs: the ansible-service reads the credentials of their targets itself.
+          # Resource management has checked beforehand that the system role may execute on the targets. System jobs
+          # may carry no secret refs (system-job-secret-engines stays empty).
+          system-callers:
+            - issuer: "{{ _as_keycloak_url + '/realms/' + ENV.KEYCLOAK.REALM }}"
+              client-id: service_management
           audience: ansible-service
           secret-output-prefixes: "{{ ENV.ANSIBLE_SERVICE.SECRET_OUTPUT_PREFIXES | default(['resources']) }}"
         platform:

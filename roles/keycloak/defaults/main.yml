@@ -61,6 +61,10 @@ keycloak_realm_roles:
   # can assign other roles or groups per risk class)
   - name: slm-approver
     isDefault: false
+  # Devices and edge guards: may submit audit events for service instances they can access (never deploy or
+  # approve anything)
+  - name: slm-device
+    isDefault: false
 
 keycloak_default_user:
   username: fabos

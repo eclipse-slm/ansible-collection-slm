@@ -17,6 +17,17 @@
     label: "{{ item.client_id }}"
   when: (item.service_accounts_enabled | default(false)) and (item.assign_client_role_to_service_account | default(false))
 
+- name: "SLM | Assign realm roles to the service accounts of clients"
+  ansible.builtin.include_tasks: "assign_service_account_realm_roles.yml"
+  vars:
+    _sa_client_id: "{{ item.client_id }}"
+    _sa_realm_roles: "{{ item.service_account_realm_roles }}"
+  loop: "{{ keycloak_clients }}"
+  loop_control:
+    label: "{{ item.client_id }}"
+    loop_var: item
+  when: item.service_account_realm_roles | default([]) | length > 0
+
 - name: "SLM | Create Keycloak group for service account of clients"
   ansible.builtin.include_role:
     name: "eclipse-slm.keycloak_client"

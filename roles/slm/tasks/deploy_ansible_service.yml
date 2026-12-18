@@ -43,6 +43,9 @@
               client-id: service_management
           system-job-secret-engines:
             - service-repositories
+          # System jobs may only run playbooks of these repositories / namespaces (the capabilities): otherwise the
+          # holder of the client secret of service_management could run any playbook with the targets' credentials.
+          system-job-playbook-sources: "{{ ENV.ANSIBLE_SERVICE.SYSTEM_JOB_PLAYBOOK_SOURCES | default(['https://github.com/eclipse-slm/']) }}"
           audience: ansible-service
           secret-output-prefixes: "{{ ENV.ANSIBLE_SERVICE.SECRET_OUTPUT_PREFIXES | default(['resources']) }}"
         platform:

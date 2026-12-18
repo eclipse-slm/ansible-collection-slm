@@ -220,6 +220,12 @@ ENV:
     # Vault locations (<engine> or <engine>/<prefix>) a job may write its secret outputs to
     SECRET_OUTPUT_PREFIXES:
       - resources
+    # Repositories (https://<host>/<org>/<repo>) or namespaces ending with "/" (https://<host>/<org>/) whose playbooks
+    # the system jobs of Service Management (time-shifted jobs, rollouts, change requests, checks, rollback) may run.
+    # System jobs run with the credentials of their targets, so list only sources you trust. Capabilities imported
+    # from other repositories work for user jobs, but their system jobs are rejected until their source is added here.
+    SYSTEM_JOB_PLAYBOOK_SOURCES:
+      - "https://github.com/eclipse-slm/"
     SCHEME:
       INTERNAL: http
       EXTERNAL: https

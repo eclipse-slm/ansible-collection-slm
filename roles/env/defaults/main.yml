@@ -398,7 +398,7 @@ ENV:
         INTERNAL: "/aas/ui"
         EXTERNAL: "/aas/ui"
     DATABASE:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mongo:8.2.12"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mongo:9.0.8"
       HOST:
         INTERNAL: "aas-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

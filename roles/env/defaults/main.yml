@@ -67,6 +67,11 @@ ENV:
       INTERNAL: 8080
       EXTERNAL: "{{ TRAEFIK_HTTPS_PORT }}"
 
+  # Documentation of this SLM version, served below /docs/ (the UI links to it)
+  DOCS:
+    ENABLED: true
+    IMAGE: "ghcr.io/eclipse-slm/slm/docs:{{ SLM_VERSION }}"
+
   PLATFORM_MANAGEMENT:
     ENABLED: true
     IMAGE: "ghcr.io/eclipse-slm/slm/platform-management:{{ SLM_VERSION }}"

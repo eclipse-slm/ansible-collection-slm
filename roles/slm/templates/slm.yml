@@ -24,9 +24,25 @@ services:
       PLATFORM_MANAGEMENT_URL: "{{ platform_management.url.proxy }}"
       RESOURCE_MANAGEMENT_URL: "{{ resource_management.url.proxy }}"
       SERVICE_MANAGEMENT_URL: "{{ service_management.url.proxy }}"
+      DOCS_URL: "{{ '/docs/' if ((ENV.DOCS | default({})).ENABLED | default(true)) else '' }}"
 {% for key, value in (ENV.UI.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"
 {% endfor %}
+{% endif %}
+
+{% if (ENV.DOCS | default({})).ENABLED | default(true) %}
+  docs:
+    image: "{{ ENV.DOCS.IMAGE }}"
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-file: "{{ ENV.LOGGING_MAX_FILE }}"
+        max-size: "{{ ENV.LOGGING_MAX_SIZE }}"
+    networks:
+      default:
+        aliases:
+          - docs
 {% endif %}
 
 {% if ENV.RESOURCE_MANAGEMENT.ENABLED | default(true) %}

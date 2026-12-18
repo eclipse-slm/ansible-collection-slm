@@ -49,12 +49,15 @@ services:
   resource-management:
     image: "{{ ENV.RESOURCE_MANAGEMENT.IMAGE }}"
     restart: unless-stopped
+    # Upper bound so that large remote submodels cannot fill the RAM of the machine
+    mem_limit: "{{ ENV.RESOURCE_MANAGEMENT.MEM_LIMIT }}"
     logging:
       driver: "json-file"
       options:
         max-file: "{{ ENV.LOGGING_MAX_FILE }}"
         max-size: "{{ ENV.LOGGING_MAX_SIZE }}"
     environment:
+      JAVA_TOOL_OPTIONS: "{{ ENV.RESOURCE_MANAGEMENT.JAVA_TOOL_OPTIONS }}"
       DEPLOYMENT_URL: "{{ resource_management.url.proxy }}"
       CONSUL_SCHEME: "{{ app_configs['resource_management']['consul']['scheme'] }}"
       CONSUL_HOST: "{{ app_configs['resource_management']['consul']['host'] }}"

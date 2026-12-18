@@ -408,7 +408,7 @@ ENV:
       USERNAME: mongoAdmin
       PASSWORD: mongoPassword
     AAS_BROKER:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-broker:2.0.23"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-broker:2.1.4-alpine"
       HOST:
         INTERNAL: "aas-broker"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

@@ -195,3 +195,19 @@
       - "frontend"
       - "exposed"
       - "traefik.http.routers.ui.rule=PathPrefix(`/`)"
+
+- name: "SLM | Register documentation at Consul (discovery server)"
+  ansible.builtin.include_role:
+    name: eclipse-slm.consul_client
+    tasks_from: register_service
+  vars:
+    _service_name: docs
+    _service_port: "80"
+    _service_address: "docs"
+    _http: "http://docs:80/docs/index.html"
+    _additional_tags:
+      - "slm"
+      - "frontend"
+      - "exposed"
+      - "traefik.http.routers.docs.rule=PathPrefix(`/docs`)"
+  when: (ENV.DOCS | default({})).ENABLED | default(true) | bool

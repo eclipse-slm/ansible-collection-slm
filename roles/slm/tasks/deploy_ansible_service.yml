@@ -53,6 +53,11 @@
           keycloak-url: "{{ _as_keycloak_url }}"
           resource-management-url: "{{ resource_management.url.proxy }}"
           service-management-url: "{{ service_management.url.proxy }}"
+      # Access tokens (Authorization) must contain the audience ansible-service (mappers: keycloak_audience_mappers)
+      security:
+        jwt:
+          audience:
+            mode: "{{ slm_jwt_audience_mode }}"
 
 - name: "SLM | Ansible Service | Set compose definition"
   no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"

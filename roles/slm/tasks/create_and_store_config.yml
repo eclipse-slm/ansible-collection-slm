@@ -109,6 +109,10 @@
         api-key-auth:
           enabled: "{{ security_auth_api_key_enabled | default(false) }}"
           value: "{{ __api_key_value if (security_auth_api_key_enabled | default(false) | bool) else '' }}"
+        # Access tokens must contain the service's own Keycloak client id as audience (mappers: keycloak_audience_mappers)
+        jwt:
+          audience:
+            mode: "{{ slm_jwt_audience_mode }}"
 
 - name: "SLM | Store database config in Consul"
   ansible.builtin.include_role:

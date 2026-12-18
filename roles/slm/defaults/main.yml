@@ -74,6 +74,34 @@ keycloak_audience_mappers:
   - client_id: ui
     name: basyx
     included_client_audience: basyx
+  # Every SLM service accepts only access tokens with its own client id as audience (slm_jwt_audience_mode). The user
+  # token of 'ui' reaches all of them: from the UI directly and forwarded between the services (SM -> RM ->
+  # ansible-service -> RM, RM -> PM, ...).
+  - client_id: ui
+    name: resource_management
+    included_client_audience: resource_management
+  - client_id: ui
+    name: service_management
+    included_client_audience: service_management
+  - client_id: ui
+    name: platform_management
+    included_client_audience: platform_management
+  - client_id: ui
+    name: notification_service
+    included_client_audience: notification_service
+  - client_id: ui
+    name: ansible-service
+    included_client_audience: ansible-service
+  # Service accounts: only the services they call with their own token
+  - client_id: service_management    # system flows (deployment checks, gated jobs, rollouts, change requests)
+    name: resource_management
+    included_client_audience: resource_management
+  - client_id: resource_management   # credentials of resources
+    name: platform_management
+    included_client_audience: platform_management
+  - client_id: notification_service  # owner groups of resources
+    name: resource_management
+    included_client_audience: resource_management
 
 vault_config:
   jwt_auth_method_name: "jwt"
@@ -119,3 +147,7 @@ vault_config:
     - "services"
     - "service-repositories"
     - "registries"
+
+# Audience check of the access tokens in the SLM services (security.jwt.audience.mode): enforce rejects tokens without
+# the service's own client id as audience, warn only logs the calling clients, off skips the check
+slm_jwt_audience_mode: enforce

@@ -102,6 +102,12 @@ keycloak_audience_mappers:
   - client_id: notification_service  # owner groups of resources
     name: resource_management
     included_client_audience: resource_management
+  - client_id: platform_management   # before deleting a shared user group: does it still own objects?
+    name: resource_management
+    included_client_audience: resource_management
+  - client_id: platform_management
+    name: service_management
+    included_client_audience: service_management
 
 vault_config:
   jwt_auth_method_name: "jwt"

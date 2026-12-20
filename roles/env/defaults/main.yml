@@ -142,7 +142,7 @@ ENV:
 
   MONITORING:
     PROMETHEUS:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/prometheus:v3.16.0"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/prometheus:v3.17.0"
       SCHEME:
         INTERNAL: http
         EXTERNAL: http
@@ -328,7 +328,7 @@ ENV:
     MASTER_TOKEN: ''
 
   KEYCLOAK:
-    IMAGE: "ghcr.io/eclipse-slm/slm-stack/keycloak:26.8.2"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/keycloak:26.8.3"
     SCHEME:
       INTERNAL: http
       EXTERNAL: https
@@ -387,7 +387,7 @@ ENV:
 
   AAS:
     AAS_GUI:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-gui:v2-261209"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/aas-gui:v2-261215"
       SCHEME:
         INTERNAL: http
         EXTERNAL: https
@@ -401,7 +401,7 @@ ENV:
         INTERNAL: "/aas/ui"
         EXTERNAL: "/aas/ui"
     DATABASE:
-      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mongo:9.0.8"
+      IMAGE: "ghcr.io/eclipse-slm/slm-stack/mongo:9.0.9"
       HOST:
         INTERNAL: "aas-database"
         EXTERNAL: "{{ SLM_HOSTNAME }}"

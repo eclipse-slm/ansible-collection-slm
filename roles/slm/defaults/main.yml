@@ -70,6 +70,11 @@ keycloak_audience_mappers:
   - client_id: service_management
     name: ansible-service
     included_client_audience: ansible-service
+  # The resource management reads the change control setting of resources from the service management with its own
+  # service-account token (jobs on resources under change control)
+  - client_id: resource_management
+    name: service_management
+    included_client_audience: service_management
   # aas-gui logs in with client 'ui' and calls the BaSyx APIs through Traefik (aas-oauth2-proxy requires audience 'basyx')
   - client_id: ui
     name: basyx

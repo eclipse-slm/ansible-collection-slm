@@ -77,6 +77,9 @@ services:
       # also set here: images with their own application.yml (SLM-E) lack the defaults of core
       AAS_SERVER_MQTT_CLIENTID: resource-management
       AAS_SERVER_MQTT_REPOSITORYNAME: resource-management
+      # Jobs of the resource management: change control setting from the service management, agent clients as there
+      SERVICEMANAGEMENT_URL: "{{ service_management.url.internal }}"
+      CHANGE_MANAGEMENT_AGENT_CLIENTS: "{{ ENV.SERVICE_MANAGEMENT.CHANGE_MANAGEMENT_AGENT_CLIENTS | default('') }}"
       AAS_SERVER_MQTT_PASSWORD: "{{ ENV.AAS.AAS_BROKER.USERS.RESOURCE_MANAGEMENT.PASSWORD }}"
 {% for template in (ENV.RESOURCE_MANAGEMENT.SUBMODEL_TEMPLATES | default([])) %}
       SLM_AAS_SUBMODELTEMPLATES_{{ loop.index0 }}_NAME: "{{ template.NAME }}"

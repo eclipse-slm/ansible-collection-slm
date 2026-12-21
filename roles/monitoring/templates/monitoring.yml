@@ -24,6 +24,8 @@ services:
       SLM_ACCESSCHECK_JWKSETURI: "{{ keycloak.url.internal }}/realms/{{ ENV.KEYCLOAK.REALM }}/protocol/openid-connect/certs"
       # issuer in every token: the external URL (KC_HOSTNAME of the keycloak role)
       SLM_ACCESSCHECK_ISSUER: "{{ (keycloak.url.external_without_port if ((ENV.KEYCLOAK.PORT.EXTERNAL | string) == '443') else keycloak.url.external) }}/realms/{{ ENV.KEYCLOAK.REALM }}"
+      # Audience of the tokens (mapper of client 'ui' in the slm role); not checked if slm_jwt_audience_mode is not enforce
+      SLM_ACCESSCHECK_AUDIENCES: "{{ ENV.MONITORING.PROMETHEUS_AAS.KEYCLOAK_CLIENT_ID if (slm_jwt_audience_mode | default('enforce')) == 'enforce' else '' }}"
       SLM_AAS_EVENTS_ENABLED: "true"
       SLM_AAS_EVENTS_URL: "tcp://{{ ENV.AAS.AAS_BROKER.HOST.INTERNAL }}:{{ ENV.AAS.AAS_BROKER.PORT.INTERNAL }}"
       SLM_AAS_EVENTS_USERNAME: prometheus-aas

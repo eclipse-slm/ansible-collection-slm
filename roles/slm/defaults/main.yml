@@ -92,6 +92,11 @@ keycloak_audience_mappers:
   - client_id: ui
     name: ansible-service
     included_client_audience: ansible-service
+  # prometheus-aas (client of its own service account, created by the monitoring role) serves the AAS API with the user
+  # token of 'ui' (aas-gui, and forwarded by the Resource Management for the metrics of a resource)
+  - client_id: ui
+    name: prometheus-aas
+    included_client_audience: "{{ ENV.MONITORING.PROMETHEUS_AAS.KEYCLOAK_CLIENT_ID }}"
   # Service accounts: only the services they call with their own token
   - client_id: service_management    # system flows (deployment checks, gated jobs, rollouts, change requests)
     name: resource_management

@@ -156,7 +156,7 @@ ENV:
         INTERNAL: ""
         EXTERNAL: ""
     PROMETHEUS_AAS:
-      IMAGE: "ghcr.io/eclipse-slm/slm-monitoring-prometheus-aas:1.0.1-SNAPSHOT"
+      IMAGE: "ghcr.io/eclipse-slm/slm-monitoring-prometheus-aas:1.0.2-SNAPSHOT"
       SCHEME:
         INTERNAL: http
         EXTERNAL: http

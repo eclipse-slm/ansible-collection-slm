@@ -45,6 +45,8 @@ ENV:
       LASTNAME: "FABOS"
       EMAIL: "fabos@slm.local"
       IS_ADMIN: true
+      # Realm roles besides slm-user (and slm-admin, see IS_ADMIN), default: slm-operator (may start jobs)
+      ROLES: ["slm-operator"]
 
   TRAEFIK:
     IMAGE: "ghcr.io/eclipse-slm/slm-stack/traefik:v3.8.1"

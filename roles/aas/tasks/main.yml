@@ -56,7 +56,7 @@
 # The BaSyx APIs have no authentication of their own: from outside (Traefik) every request needs a valid
 # Keycloak access token with audience 'basyx' (checked by aas-oauth2-proxy). Reading (GET, HEAD; router '<name>-read',
 # middleware 'basyx-auth') needs only the audience, every other method (middleware 'basyx-auth-write') also the realm
-# role 'basyx-write' (part of the default role, see the keycloak role). SLM services use the internal URLs.
+# role 'basyx-write' (see the keycloak role). SLM services use the internal URLs.
 - name: SLM | AAS | Register AAS components at Consul (discovery server)
   ansible.builtin.include_role:
     name: eclipse-slm.consul_client

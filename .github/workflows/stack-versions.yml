@@ -1,7 +1,8 @@
 name: Stack versions
 
 # The images of slm-stack are pinned in roles/env/defaults/main.yml (tools/check-stack-versions.sh).
-# - Pull requests that touch the pins: check that they match the versions slm-stack builds.
+# - Pull requests that touch the pins: check that the pins they change match the versions slm-stack builds (pins
+#   they leave alone are not checked: they follow slm-stack only on Sundays, so they may lag behind in between).
 # - Weekly (Sunday 21:45 Berlin time): follow slm-stack. slm-stack rebuilds its images at 21:00; every pin that differs
 #   from the version slm-stack builds is set to it, if that image is published, and committed to main. slm-installer and
 #   slm build at 22:00, so the installer image takes the new pins and the staging installation of slm tests them the same
@@ -24,8 +25,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - name: Compare the pins with slm-stack
-        run: tools/check-stack-versions.sh
+        with:
+          fetch-depth: 0
+      - name: Compare the changed pins with slm-stack
+        run: tools/check-stack-versions.sh --changed-since "origin/${{ github.base_ref }}"
 
   follow:
     if: github.event_name != 'pull_request'

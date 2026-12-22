@@ -4,16 +4,29 @@
 # With --update it changes every differing pin to the version of slm-stack instead, provided the image has already been
 # published on ghcr.io; it fails only if a differing image is not published (yet).
 #
-#   tools/check-stack-versions.sh [--update] [ref of slm-stack, default main]
+# With --changed-since <git ref> it compares only the pins that differ from that ref of this repository (the base of a
+# pull request): a pull request is not blamed for versions in which the collection lags behind slm-stack, because the
+# pins follow slm-stack only once a week.
+#
+#   tools/check-stack-versions.sh [--update] [--changed-since <git ref>] [ref of slm-stack, default main]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 update=false
-if [[ "${1:-}" == "--update" ]]; then update=true; shift; fi
+base=""
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in
+    --update) update=true; shift ;;
+    --changed-since) base="${2:?--changed-since needs a git ref}"; shift 2 ;;
+    *) echo "unknown option $1" >&2; exit 2 ;;
+  esac
+done
 ref="${1:-main}"
 defaults=roles/env/defaults/main.yml
 registry="ghcr.io/eclipse-slm/slm-stack"
 status=0
+base_defaults=""
+if [[ -n "$base" ]]; then base_defaults=$(git show "${base}:${defaults}"); fi
 
 printf '%-30s %-30s %-30s %s\n' image collection slm-stack result
 for image in $(grep -oE "${registry}/[a-z0-9-]+:" "$defaults" | sed -E "s#${registry}/(.*):#\1#" | sort -u); do
@@ -22,6 +35,13 @@ for image in $(grep -oE "${registry}/[a-z0-9-]+:" "$defaults" | sed -E "s#${regi
     echo "${image}: the pins in ${defaults} differ from each other: $(tr '\n' ' ' <<<"$pinned")" >&2
     status=1
     continue
+  fi
+  if [[ -n "$base" ]]; then
+    base_pin=$(grep -oE "${registry}/${image}:[^\"' ]+" <<<"$base_defaults" | sed -E "s#.*:##" | sort -u || true)
+    if [[ "$pinned" == "$base_pin" ]]; then
+      printf '%-30s %-30s %-30s %s\n' "$image" "$pinned" - "unchanged, not checked"
+      continue
+    fi
   fi
   from=$(curl -fsS "https://raw.githubusercontent.com/eclipse-slm/slm-stack/${ref}/${image}/Dockerfile" | grep -m1 -E '^FROM[[:space:]]' | awk '{print $2}')
   built="${from##*:}"

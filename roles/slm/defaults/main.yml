@@ -21,7 +21,10 @@ keycloak_clients:
     public_client: false
     service_accounts_enabled: true
     assign_client_role_to_service_account: true
+    # Capability, cluster and firmware jobs that waited for a production window start without user token as system with
+    # the narrow role 'slm-system'
     service_account_realm_roles:
+      - slm-system
       - slm-user
     protocol_mappers:
       audience: true

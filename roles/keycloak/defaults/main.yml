@@ -43,8 +43,8 @@ keycloak_realm_roles:
     isDefault: false
   - name: slm-admin
     isDefault: false
-  # Narrow role for the service account of Service Management: jobs without user token (time-shifted, automatic
-  # rollback); not an admin, the on-behalf-of user is checked by the caller
+  # Narrow role for the service accounts of Service Management and Resource Management: jobs without user token
+  # (time-shifted, automatic rollback); not an admin, the on-behalf-of user is checked by the caller
   - name: slm-system
     isDefault: false
   # Service accounts that read the AAS of every resource (the Asset Interfaces Description), e.g. prometheus-aas

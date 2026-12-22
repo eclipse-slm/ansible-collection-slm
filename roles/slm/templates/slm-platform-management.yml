@@ -17,6 +17,8 @@ services:
       CONSUL_ACLTOKEN: "{{ app_configs['platform_management']['consul']['acl-token'] }}"
       CONSUL_SERVICE_ADDRESS: "{{ ENV.PLATFORM_MANAGEMENT.HOST.INTERNAL }}"
       CONSUL_SERVICE_PORT: "{{ ENV.PLATFORM_MANAGEMENT.PORT.INTERNAL }}"
+      # Agent clients must not change the roles of users, even with the token of an administrator
+      CHANGE_MANAGEMENT_AGENT_CLIENTS: "{{ ENV.SERVICE_MANAGEMENT.CHANGE_MANAGEMENT_AGENT_CLIENTS | default('') }}"
       MONITORING_SERVICE_URL: "{{ monitoring_service.url.proxy }}"
 {% for key, value in (ENV.PLATFORM_MANAGEMENT.ADDITIONAL_ENVIRONMENT | default({})).items() %}
       {{ key }}: "{{ value }}"

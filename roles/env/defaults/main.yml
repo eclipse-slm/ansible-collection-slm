@@ -231,7 +231,8 @@ ENV:
     SECRET_OUTPUT_PREFIXES:
       - resources
     # Repositories (https://<host>/<org>/<repo>) or namespaces ending with "/" (https://<host>/<org>/) whose playbooks
-    # the system jobs of Service Management (time-shifted jobs, rollouts, change requests, checks, rollback) may run.
+    # the system jobs of Service Management (time-shifted jobs, rollouts, change requests, checks, rollback) and
+    # Resource Management (jobs that waited for a production window) may run.
     # System jobs run with the credentials of their targets, so list only sources you trust. Capabilities imported
     # from other repositories work for user jobs, but their system jobs are rejected until their source is added here.
     SYSTEM_JOB_PLAYBOOK_SOURCES:

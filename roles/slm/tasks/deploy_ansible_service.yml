@@ -33,18 +33,21 @@
           allowed-client-ids:
             - resource_management
             - service_management
-          # Jobs that Service Management runs with its own service account token (time-shifted jobs, automatic
-          # rollback, checks) are system jobs: the ansible-service reads the credentials of their targets itself.
+          # Jobs that Service Management (time-shifted jobs, automatic rollback, checks) and Resource Management (jobs
+          # that waited for a production window) run with their own service account token are system jobs: the
+          # ansible-service reads the credentials of their targets itself.
           # Resource management has checked beforehand that the system role may execute on the targets. System jobs
           # may only address secret refs below the engines of system-job-secret-engines: the registry credentials of
           # service repositories (service-repositories), which the service management itself may read.
           system-callers:
             - issuer: "{{ _as_keycloak_url + '/realms/' + ENV.KEYCLOAK.REALM }}"
               client-id: service_management
+            - issuer: "{{ _as_keycloak_url + '/realms/' + ENV.KEYCLOAK.REALM }}"
+              client-id: resource_management
           system-job-secret-engines:
             - service-repositories
           # System jobs may only run playbooks of these repositories / namespaces (the capabilities): otherwise the
-          # holder of the client secret of service_management could run any playbook with the targets' credentials.
+          # holder of the client secret of one of these clients could run any playbook with the targets' credentials.
           system-job-playbook-sources: "{{ ENV.ANSIBLE_SERVICE.SYSTEM_JOB_PLAYBOOK_SOURCES | default(['https://github.com/eclipse-slm/']) }}"
           audience: ansible-service
           secret-output-prefixes: "{{ ENV.ANSIBLE_SERVICE.SECRET_OUTPUT_PREFIXES | default(['resources']) }}"

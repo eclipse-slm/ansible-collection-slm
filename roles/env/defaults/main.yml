@@ -319,7 +319,7 @@ ENV:
     MASTER_TOKEN: ''
 
   KEYCLOAK:
-    IMAGE: "ghcr.io/eclipse-slm/slm-stack/keycloak:26.8.2"
+    IMAGE: "ghcr.io/eclipse-slm/slm-stack/keycloak:26.8.4-slm1.5.0@sha256:6b1d6063cbe4d11de6d56e86ec4ee4be1ec0834e39d5e8125631742401cb8fca"
     SCHEME:
       INTERNAL: http
       EXTERNAL: https

@@ -2,10 +2,13 @@
 - name: "SLM | Collect additional service definitions"
   ansible.builtin.set_fact:
     additional_service_definitions: "{{ ENV.ADDITIONAL_SERVICES | default({}) | dict2items }}"
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"  # environment of the services, e.g. API keys
 
 - name: "SLM | Deploy enabled additional services"
   ansible.builtin.include_tasks: "deploy_additional_service_entry.yml"
   loop: "{{ additional_service_definitions }}"
   loop_control:
     loop_var: additional_service_definition
+    label: "{{ additional_service_definition.key }}"
   when: additional_service_definition.value.ENABLED | default(false) | bool
+  no_log: "{{ not (slm_log_secrets | default(false) | bool) }}"  # a skipped entry is printed as well; the included tasks have their own

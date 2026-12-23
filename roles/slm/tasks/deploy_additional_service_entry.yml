@@ -8,6 +8,7 @@
           else ((additional_service_definition.value.COMPOSE_DEFINITION | default('{}', true)) | from_yaml)
         ) | default({}, true)
       }}
+  no_log: true  # environment of the services, e.g. API keys
 
 - name: "SLM | Validate compose definition for additional service '{{ additional_service_definition.key }}'"
   ansible.builtin.assert:
@@ -24,9 +25,11 @@
     definition: "{{ additional_service_compose_definition }}"
     state: present
     pull: "{{ ENV.PULL_DOCKER_IMAGES | default('missing') }}"  # no download step for these images before the start
+  no_log: true  # environment of the services, e.g. API keys
 
 - name: "SLM | Store resulting compose file for additional service '{{ additional_service_definition.key }}'"
   ansible.builtin.copy:
     content: "{{ additional_service_compose_definition | to_nice_yaml(indent=2) }}"
     dest: "{{ _store_compose_dir | regex_replace('/+$', '') }}/additional_{{ additional_service_definition.key | regex_replace('[^A-Za-z0-9_.-]', '_') }}.yml"
   when: (_store_compose_dir is defined) and (_store_compose_dir|length > 0)
+  no_log: true  # environment of the services, e.g. API keys
